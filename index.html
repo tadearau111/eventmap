@@ -285,7 +285,7 @@ td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 </div></div>
 <div id="listDlg" hidden role="dialog" aria-modal="true" aria-labelledby="listT"><div class="dlg">
   <div class="dlgh"><div><h2 id="listT">Mis planos</h2><p class="note" style="margin:2px 0 0" id="lSub"></p></div><button id="lClose" aria-label="Cerrar">✕</button></div>
-  <div class="bar" style="margin:14px 0 4px"><button id="lNew" class="pri">+ Plano nuevo en blanco</button><input id="lQ" type="search" placeholder="Buscar por nombre, cliente o lugar" style="flex:1;min-width:200px;width:auto"></div>
+  <div class="bar" style="margin:14px 0 4px"><button id="lNew" class="pri">+ Plano nuevo en blanco</button><label class="btnf" style="background:var(--bg);color:var(--ink);border-color:var(--line)"><input type="file" id="lImp" accept=".json,.eventmap,application/json" hidden>⤓ Importar archivo</label><input id="lQ" type="search" placeholder="Buscar por nombre, cliente o lugar" style="flex:1;min-width:200px;width:auto"></div>
   <div id="lBody"></div>
 </div></div>
 <div id="busy">Armando el PDF…</div>
@@ -798,7 +798,7 @@ function listRender(){const q=($('lQ').value||'').trim().toLowerCase(),td=todayI
  const up=L.filter(p=>p.e.date&&p.e.date>=td).sort((a,b)=>a.e.date.localeCompare(b.e.date)),past=L.filter(p=>p.e.date&&p.e.date<td).sort((a,b)=>b.e.date.localeCompare(a.e.date)),nd=L.filter(p=>!p.e.date).sort((a,b)=>(b.t||0)-(a.t||0));
  const card=p=>{const cur=p.id===P.id,meta=[p.e.place,p.e.client].filter(Boolean).join(' · ');const sz=(()=>{try{const m=model(norm(p.s));return m2(m.T)+' × '+m2(m.D)}catch(e){return''}})();
   return `<div class="pc${cur?' cur':''}"><button class="th" data-o="${esc(p.id)}" aria-label="Abrir ${esc(p.e.name||'plano')}">${thumb(p)}</button><div class="bd"><div class="nm">${esc(p.e.name||'Sin nombre')}</div>${p.e.date?`<span class="dt">${esc(dateLong(p.e.date))}</span>`:''}${meta?`<div class="mt">${esc(meta)}</div>`:''}<div class="mt">${esc(sz)}${p.s&&p.s.mode==='libre'?' · diseño libre':''}</div><div class="mt" style="font-size:13px">${cur?'<b>Abierto ahora</b> · ':''}Modificado ${esc(ago(p.t))}</div>
-  <div class="ac"><button class="op" data-o="${esc(p.id)}">${cur?'Seguir editando':'Abrir'}</button><button data-d="${esc(p.id)}">Duplicar</button></div></div></div>`};
+  <div class="ac"><button class="op" data-o="${esc(p.id)}">${cur?'Seguir editando':'Abrir'}</button><button data-d="${esc(p.id)}">Duplicar</button><button data-x="${esc(p.id)}" title="Descargar una copia del plano (archivo para respaldo o para pasar a otra cuenta)" aria-label="Descargar copia">⤓</button></div></div></div>`};
  const grp=(t,a)=>a.length?`<div class="lgh">${t} · ${a.length}</div><div class="pgrid">${a.map(card).join('')}</div>`:'';
  $('lSub').textContent=saved.length?saved.length+(saved.length>1?' planos guardados':' plano guardado')+(db&&uid?' en tu cuenta':' en este dispositivo'):'';
  $('lBody').innerHTML=saved.length?(grp('Próximos eventos',up)+grp('Sin fecha',nd)+grp('Eventos pasados',past)||'<p class="note">No hay planos que coincidan con la búsqueda.</p>'):'<p class="note" style="font-size:16px;margin-top:18px">Todavía no guardaste planos. Cada plano que guardes aparece acá, ordenado por la fecha del evento.</p>'}
@@ -806,8 +806,13 @@ function openList(){$('listDlg').hidden=false;$('lQ').value='';listRender();docu
 function closeList(){$('listDlg').hidden=true;document.body.style.overflow=''}
 $('bList').onclick=openList;$('lClose').onclick=closeList;
 $('listDlg').addEventListener('click',e=>{if(e.target.id==='listDlg')return closeList();const o=e.target.closest('[data-o]');if(o){if(o.dataset.o===P.id)return closeList();return openProj(o.dataset.o)}
+ const x=e.target.closest('[data-x]');if(x){const p=saved.find(q=>q.id===x.dataset.x);if(!p)return;const blob=new Blob([JSON.stringify({app:'eventmap',v:1,project:p},null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=((p.e&&p.e.name)||'plano').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-')+'.eventmap.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);return toast('Copia descargada')}
  const d=e.target.closest('[data-d]');if(d){const p=saved.find(x=>x.id===d.dataset.d);if(!p)return;const c=JSON.parse(JSON.stringify(p));c.id='p'+Date.now().toString(36);c.e={...c.e,name:(c.e.name||'Plano')+' (copia)'};c.t=Date.now();putProj(c);thCache.clear();refreshSel();toast('Copia creada: '+c.e.name)}});
 $('lQ').addEventListener('input',listRender);
+$('lImp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let j;try{j=JSON.parse(await f.text())}catch(_){return toast('El archivo no es un plano de EventMap')}
+ const list=(j&&j.app==='eventmap'?(j.projects||[j.project]):[j]).filter(p=>p&&p.s&&p.e);if(!list.length)return toast('El archivo no es un plano de EventMap');
+ list.forEach(p=>{const c=JSON.parse(JSON.stringify(p));c.id=c.id&&!saved.some(q=>q.id===c.id)?c.id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);c.s=norm(c.s);c.e={...fresh().e,...c.e};c.t=Date.now();putProj(c)});
+ thCache.clear();refreshSel();toast(list.length>1?list.length+' planos importados':'Importado: '+(list[0].e.name||'plano'));if(list.length===1){const last=saved[saved.length-1];openProj(last.id)}};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('listDlg').hidden)closeList()});
 $('lNew').onclick=()=>{const k=keepCurrent();snap();P=fresh();ED.vb=null;ED.sel=null;fill();render();markBase();refreshSel();closeList();toast((k?'Se guardó el anterior en Mis planos. ':'')+'Plano nuevo: completá los datos del evento')};
 let asT=0,asBusy=false,asAgain=false;
@@ -891,7 +896,7 @@ async function makePdf(){
  let ty=34;const tx=160;doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(20);doc.text('Lista de materiales',tx,ty-2);ty+=4;
  matRows(b,s).forEach(r=>{if(r[0]==='#'){ty+=1.2;doc.setFont('helvetica','bold');doc.setFontSize(8.5);doc.setTextColor(150,110,0);doc.text(r[1].toUpperCase(),tx,ty);ty+=4.8;return}
   doc.setDrawColor(228);doc.setLineWidth(.2);doc.setFont('helvetica','normal');doc.setFontSize(9.5);doc.setTextColor(20);doc.text(String(r[0]),tx,ty);doc.setFont('helvetica','bold');doc.text(String(r[1]),283,ty,{align:'right'});
-  if(r[2]){doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(115);doc.text(String(r[2]),tx+62,ty)}doc.line(tx,ty+1.8,283,ty+1.8);ty+=5.3});
+  if(r[2]){doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(115);let dt=String(r[2]);const mw=283-(tx+62)-doc.getTextWidth(String(r[1]))-4;if(doc.getTextWidth(dt)>mw){while(dt.length>4&&doc.getTextWidth(dt+'…')>mw)dt=dt.slice(0,-1);dt=dt.trim()+'…'}doc.text(dt,tx+62,ty)}doc.line(tx,ty+1.8,283,ty+1.8);ty+=5.3});
 
  doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(120);doc.text(doc.splitTextToSize('Piezas y peso son estimados. Confirmar con el stock disponible y las tablas de carga del fabricante.',123),tx,ty+2);
  doc.setDrawColor(60);doc.setLineWidth(.3);doc.line(tx,190,tx+55,190);doc.line(tx+68,190,283,190);doc.setFontSize(9);doc.setTextColor(80);doc.text('Responsable de montaje',tx,195);doc.text('Conformidad del cliente',tx+68,195);
