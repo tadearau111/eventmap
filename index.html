@@ -800,11 +800,12 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='z'&&
 let tT;function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>el.classList.remove('on'),2800)}
 
 /* ---------- guardado ---------- */
-function lsList(){try{return JSON.parse(localStorage.getItem('pe_projects')||'[]')}catch(e){return[]}}
-function lsSet(l){try{localStorage.setItem('pe_projects',JSON.stringify(l))}catch(e){}}
+function lsKey(){return uid&&window.EMCloud&&EMCloud.enabled?'pe_projects_'+uid:'pe_projects'}
+function lsList(){try{return JSON.parse(localStorage.getItem(lsKey())||'[]')}catch(e){return[]}}
+function lsSet(l){try{localStorage.setItem(lsKey(),JSON.stringify(l))}catch(e){}}
 function refreshSel(){$('bList').textContent='📁 Mis planos'+(saved.length?' ('+saved.length+')':'');if(!$('listDlg').hidden)listRender()}
 let base='';function markBase(){base=JSON.stringify(P)}
-function putProj(c){saved=saved.filter(p=>p.id!==c.id).concat(c);lsSet(saved);if(db&&uid)Promise.resolve().then(()=>db.collection('data/users/'+uid).doc(c.id).set(c)).catch(()=>{})}
+function putProj(c){saved=saved.filter(p=>p.id!==c.id).concat(c);lsSet(saved);if(db&&uid)Promise.resolve().then(()=>db.collection('data/users/'+uid).doc(c.id).set(c)).catch(cloudFail)}
 function keepCurrent(){const j=JSON.stringify(P);if(j===base)return false;const isSaved=saved.some(p=>p.id===P.id);if(!isSaved&&P.e.name==='Nuevo evento'&&!P.e.date&&!P.e.place&&!P.e.client)return false;P.t=Date.now();putProj(JSON.parse(JSON.stringify(P)));return !isSaved}
 function openProj(id){const p=saved.find(x=>x.id===id);if(!p)return;const k=keepCurrent();snap();P=JSON.parse(JSON.stringify(p));P.s=norm(P.s);P.e={...fresh().e,...P.e};ED.vb=null;ED.sel=null;fill();render();markBase();refreshSel();closeList();toast((k?'Se guardó el anterior. ':'')+'Abierto: '+(P.e.name||'plano'))}
 function todayISO(){const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)}
@@ -838,15 +839,20 @@ $('lNew').onclick=()=>{const k=keepCurrent();snap();P=fresh();ED.vb=null;ED.sel=
 let asT=0,asBusy=false,asAgain=false;
 function autoSave(){if(!saved.some(p=>p.id===P.id))return;clearTimeout(asT);asT=setTimeout(doAuto,1500)}
 async function doAuto(){if(asBusy){asAgain=true;return}asBusy=true;P.t=Date.now();const c=JSON.parse(JSON.stringify(P));saved=saved.filter(p=>p.id!==P.id).concat(c);lsSet(saved);
- if(db&&uid){try{await db.collection('data/users/'+uid).doc(P.id).set(c)}catch(e){}}asBusy=false;if(asAgain){asAgain=false;doAuto()}}
-async function loadSaved(){saved=lsList();refreshSel();
+ if(db&&uid){try{await db.collection('data/users/'+uid).doc(P.id).set(c)}catch(e){cloudFail(e)}}asBusy=false;if(asAgain){asAgain=false;doAuto()}}
+async function loadSaved(){if(!(window.EMCloud&&EMCloud.enabled&&!EMCloud.user)){saved=lsList();refreshSel()}
  try{if(window.claude&&claude.use){db=await claude.use('db');const u=await claude.use('user');if(!db||!u){db=null;return}uid=await u.id()}
-  else if(window.EMCloud){await EMCloud.ready;if(!EMCloud.user){db=null;uid=null;return}db=EMCloud;uid=EMCloud.user.uid}else return;
+  else if(window.EMCloud){await EMCloud.ready;if(!EMCloud.user){db=null;uid=null;return}db=EMCloud;uid=EMCloud.user.uid;
+   saved=lsList();
+   // planos que quedaron guardados en este navegador antes de usar cuentas: pasan al usuario madre
+   if(EMCloud.admin){try{const old=JSON.parse(localStorage.getItem('pe_projects')||'[]');if(old.length){const ids=new Set(saved.map(p=>p.id));old.forEach(p=>{if(p&&p.id&&!ids.has(p.id))saved.push(p)});lsSet(saved);localStorage.removeItem('pe_projects')}}catch(e){}}
+   refreshSel()}else return;
   const to=setTimeout(()=>{},10000);const q=await db.collection('data/users/'+uid).get();clearTimeout(to);
   const remote=q.docs.map(d=>d.data()).filter(p=>p&&p.id&&p.s);
   const map=new Map(saved.map(p=>[p.id,p]));remote.forEach(p=>{const l=map.get(p.id);if(!l||(p.t||0)>=(l.t||0))map.set(p.id,{...p,s:{...p.s},e:{...p.e}})});
   saved=[...map.values()];lsSet(saved);refreshSel();
-  if(db===window.EMCloud){const rid=new Set(remote.map(p=>p.id));for(const p of saved)if(!rid.has(p.id)){try{await db.collection('').doc(p.id).set(JSON.parse(JSON.stringify(p)))}catch(e){}}}}catch(e){db=null}}
+  if(db===window.EMCloud){const rid=new Set(remote.map(p=>p.id));let bad=0;for(const p of saved)if(!rid.has(p.id)){try{await db.collection('').doc(p.id).set(JSON.parse(JSON.stringify(p)))}catch(e){bad++}}if(bad)cloudFail({code:'permission-denied'})}}catch(e){if(db===window.EMCloud){cloudFail(e)}else db=null}}
+let cfT=0;function cloudFail(e){if(Date.now()-cfT<8000)return;cfT=Date.now();setTimeout(()=>toast(e&&e.code==='permission-denied'?'⚠ Tu cuenta no acepta guardar (permiso denegado). Queda guardado en este dispositivo; avisá al administrador.':'⚠ Sin conexión con tu cuenta: queda guardado en este dispositivo y se sube cuando vuelva.'),300)}
 function uName(u){return(u.displayName||(u.email||'').split('@')[0]||'cuenta').split(' ')[0]}
 function accUI(){const u=window.EMCloud&&EMCloud.user;$('bAcc').hidden=!u;$('bUsers').hidden=!(u&&EMCloud.admin);if(u)$('bAcc').textContent='👤 '+uName(u)}
 function showMdl(id){$(id).hidden=false;document.body.style.overflow='hidden'}
@@ -858,7 +864,7 @@ $('bAcc').onclick=()=>{const u=EMCloud.user;$('accSub').textContent=(u.displayNa
 $('pwForm').addEventListener('submit',async e=>{e.preventDefault();const c=$('pwC').value,n=$('pwN').value;if(n.length<6)return msg('pwMsg','La clave nueva tiene que tener al menos 6 caracteres.','err');
  try{await EMCloud.changePass(c,n);msg('pwMsg','Listo: tu clave nueva quedó guardada.','ok');$('pwC').value=$('pwN').value=''}catch(err){msg('pwMsg',authMsg(err),'err')}});
 $('accOut').onclick=async()=>{hideMdl('accDlg');keepCurrent();await new Promise(r=>setTimeout(r,400));
- try{await EMCloud.signOut()}catch(e){}db=null;uid=null;saved=[];try{['pe_projects','pe_draft'].forEach(k=>localStorage.removeItem(k))}catch(e){}
+ try{await EMCloud.signOut()}catch(e){}db=null;uid=null;saved=[];try{localStorage.removeItem('pe_draft')}catch(e){}
  P=fresh();thCache.clear();fill();render();markBase();refreshSel();accUI();toast('Sesión cerrada')};
 async function usrRender(){$('usrList').innerHTML='<p class="note">Cargando usuarios…</p>';let L=[];try{L=await EMCloud.members()}catch(e){$('usrList').innerHTML='<p class="msg err">No se pudo leer la lista de usuarios. Revisá que las reglas de Firestore estén actualizadas.</p>';return}
  L.sort((a,b)=>(b.active-a.active)||String(a.name||a.user).localeCompare(String(b.name||b.user)));
@@ -879,7 +885,7 @@ $('lgForgot').onclick=async()=>{const u=$('lgU').value.trim();if(!u.includes('@'
  try{await EMCloud.reset(u);$('lgErr').textContent='Listo: si ese email tiene cuenta, te llega un correo para crear una clave nueva (revisá también spam).'}catch(err){$('lgErr').textContent=authMsg(err)}};
 window.addEventListener('em-auth',async()=>{accUI();gate();if(EMCloud.user){await loadSaved();thCache.clear();if(saved.some(p=>p.id===P.id))doAuto();toast('Hola '+uName(EMCloud.user)+': tus planos están sincronizados')}});
 $('bSave').onclick=async()=>{P.t=Date.now();setTimeout(markBase);const c=JSON.parse(JSON.stringify(P));saved=saved.filter(p=>p.id!==P.id).concat(c);lsSet(saved);refreshSel();
- if(db&&uid){try{await db.collection('data/users/'+uid).doc(P.id).set(c);toast('Proyecto guardado en tu cuenta')}catch(e){toast('Guardado en este navegador (la cuenta no respondió)')}}else toast('Proyecto guardado en este navegador')};
+ if(db&&uid){try{await db.collection('data/users/'+uid).doc(P.id).set(c);toast('Plano guardado en tu cuenta ✓')}catch(e){cfT=0;cloudFail(e)}}else toast('Proyecto guardado en este navegador')};
 $('bNew').onclick=openList;
 let delArm=0;$('bDel').onclick=async()=>{if(!saved.some(p=>p.id===P.id))return toast('Este proyecto todavía no está guardado');
  if(Date.now()-delArm>4000){delArm=Date.now();return toast('Tocá Eliminar otra vez para confirmar')}

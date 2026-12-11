@@ -18,8 +18,7 @@ service cloud.firestore {
     // Cada usuario habilitado solo lee y escribe sus propios planos.
     match /users/{uid}/projects/{projectId} {
       allow read, delete: if request.auth != null && request.auth.uid == uid && (isAdmin() || isMember());
-      allow create, update: if request.auth != null && request.auth.uid == uid && (isAdmin() || isMember())
-        && request.resource.size() < 900000;
+      allow create, update: if request.auth != null && request.auth.uid == uid && (isAdmin() || isMember());
     }
     match /{document=**} { allow read, write: if false; }
   }
