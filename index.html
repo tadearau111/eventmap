@@ -86,7 +86,13 @@ td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .lgbox label{color:#9a9aa6}.lgbox input{background:#0f0f12;color:#ececf0;border-color:#33333c}
 #lgErr{margin:0;min-height:20px;color:#ffb4b4;font-size:14px}
 .lgor{text-align:center;color:#6a6a76;font-size:13px}
-.lglink{background:none!important;border:0!important;color:#9a9aa6!important;font-weight:500;text-decoration:underline;min-height:36px}
+.mdl{position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:7;overflow:auto;padding:4vh 14px}
+.dlg.sm{max-width:440px}.stack{display:flex;flex-direction:column;gap:10px;margin-top:14px}.stack h3{font-size:20px}
+.xbtn{background:var(--bg)!important;color:var(--ink)!important;border-color:var(--line)!important}
+.dlg button:not(.pri){background:var(--bg);color:var(--ink);border-color:var(--line)}
+.msg{margin:0;min-height:20px;font-size:14px;color:var(--mute)}.msg.err{color:#d33}.msg.ok{color:#1a9a62}
+.nugrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end;margin:16px 0 6px}
+.ulist{width:100%;border-collapse:collapse;margin-top:10px}.ulist td{vertical-align:middle}.ulist .off{opacity:.55}
 #listDlg{position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:7;overflow:auto;padding:4vh 14px}
 .dlg{max-width:1120px;margin:0 auto;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:18px 20px 22px}
 .dlgh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.dlgh h2{font-size:30px}
@@ -119,7 +125,8 @@ td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
     <button id="bSave">Guardar</button>
     <button id="bDel">Eliminar</button>
     <button id="bPdf" class="pri">Generar PDF</button>
-    <button id="bAcc" hidden>Ingresar</button>
+    <button id="bUsers" hidden>👥 Usuarios</button>
+    <button id="bAcc" hidden>Mi cuenta</button>
   </div>
 </header>
 
@@ -242,18 +249,31 @@ td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 </aside>
 </div>
 <div id="loginDlg" hidden role="dialog" aria-modal="true" aria-labelledby="lgTitle"><form class="lgbox" id="lgForm" novalidate>
-  <div class="lglogo">EventMap</div><h2 id="lgTitle"></h2>
-  <label class="lgUp">Tu nombre<span class="u"><input id="lgN" autocomplete="name" placeholder="Ej: Tadeo"></span></label>
-  <label>Usuario<span class="u"><input id="lgU" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="usuario o email"></span></label>
-  <label>Clave<span class="u"><input id="lgP" type="password" placeholder="mínimo 6 caracteres"></span></label>
-  <label class="lgUp">Repetir clave<span class="u"><input id="lgP2" type="password" autocomplete="new-password"></span></label>
+  <div class="lglogo">EventMap</div><h2 id="lgTitle">Ingresar</h2>
+  <label>Usuario<span class="u"><input id="lgU" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="tu usuario"></span></label>
+  <label>Clave<span class="u"><input id="lgP" type="password" autocomplete="current-password"></span></label>
   <p id="lgErr" role="alert"></p>
-  <button id="lgGo" class="pri" type="submit"></button>
-  <button id="lgSwitch" type="button"></button>
-  <div class="lgor">o</div>
-  <button id="lgGoogle" type="button">Ingresar con Google</button>
-  <button id="lgForgot" type="button" class="lglink">Olvidé mi clave</button>
+  <button id="lgGo" class="pri" type="submit">Ingresar</button>
+  <p class="note" style="color:#9a9aa6;margin:4px 0 0">¿No tenés usuario u olvidaste la clave? Pedíselo al administrador.</p>
 </form></div>
+<div id="accDlg" class="mdl" hidden role="dialog" aria-modal="true" aria-labelledby="accT"><div class="dlg sm">
+  <div class="dlgh"><div><h2 id="accT">Mi cuenta</h2><p class="note" style="margin:2px 0 0" id="accSub"></p></div><button class="xbtn" data-close aria-label="Cerrar">✕</button></div>
+  <form id="pwForm" class="stack" novalidate><h3>Cambiar mi clave</h3>
+   <label>Clave actual<span class="u"><input id="pwC" type="password" autocomplete="current-password"></span></label>
+   <label>Clave nueva<span class="u"><input id="pwN" type="password" autocomplete="new-password" placeholder="mínimo 6 caracteres"></span></label>
+   <p class="msg" id="pwMsg" role="status"></p><button class="pri" type="submit">Guardar clave nueva</button></form>
+  <button id="accOut" style="margin-top:14px;width:100%">Cerrar sesión</button>
+</div></div>
+<div id="usrDlg" class="mdl" hidden role="dialog" aria-modal="true" aria-labelledby="usrT"><div class="dlg">
+  <div class="dlgh"><div><h2 id="usrT">Usuarios</h2><p class="note" style="margin:2px 0 0">Solo vos, como usuario madre, podés dar de alta y desactivar usuarios. Cada uno ve únicamente sus propios planos.</p></div><button class="xbtn" data-close aria-label="Cerrar">✕</button></div>
+  <form id="nuForm" class="nugrid" novalidate>
+   <label>Nombre<span class="u"><input id="nuN" placeholder="Ej: Juan Pérez"></span></label>
+   <label>Usuario<span class="u"><input id="nuU" autocapitalize="none" spellcheck="false" placeholder="ej: juanp"></span></label>
+   <label>Clave<span class="u"><input id="nuP" placeholder="mínimo 6 caracteres" autocomplete="off"></span></label>
+   <button class="pri" type="submit" id="nuGo">Crear usuario</button>
+  </form><p class="msg" id="nuMsg" role="status"></p>
+  <div id="usrList"></div>
+</div></div>
 <div id="listDlg" hidden role="dialog" aria-modal="true" aria-labelledby="listT"><div class="dlg">
   <div class="dlgh"><div><h2 id="listT">Mis planos</h2><p class="note" style="margin:2px 0 0" id="lSub"></p></div><button id="lClose" aria-label="Cerrar">✕</button></div>
   <div class="bar" style="margin:14px 0 4px"><button id="lNew" class="pri">+ Plano nuevo en blanco</button><input id="lQ" type="search" placeholder="Buscar por nombre, cliente o lugar" style="flex:1;min-width:200px;width:auto"></div>
@@ -769,25 +789,34 @@ async function loadSaved(){saved=lsList();refreshSel();
   saved=[...map.values()];lsSet(saved);refreshSel();
   if(db===window.EMCloud){const rid=new Set(remote.map(p=>p.id));for(const p of saved)if(!rid.has(p.id)){try{await db.collection('').doc(p.id).set(JSON.parse(JSON.stringify(p)))}catch(e){}}}}catch(e){db=null}}
 function uName(u){return(u.displayName||(u.email||'').replace(/@usuarios\.eventmap\.app$/,'')||'cuenta').split(' ')[0]}
-function accUI(){const b=$('bAcc'),u=window.EMCloud&&EMCloud.user;b.hidden=!u;if(u){b.textContent='Salir ('+uName(u)+')';b.title='Sesión: '+(u.email||'').replace(/@usuarios\.eventmap\.app$/,'')}}
-$('bAcc').onclick=async()=>{if(!window.EMCloud||!EMCloud.user)return;keepCurrent();await new Promise(r=>setTimeout(r,400));
+function accUI(){const u=window.EMCloud&&EMCloud.user;$('bAcc').hidden=!u;$('bUsers').hidden=!(u&&EMCloud.admin);if(u)$('bAcc').textContent='👤 '+uName(u)}
+function showMdl(id){$(id).hidden=false;document.body.style.overflow='hidden'}
+function hideMdl(id){$(id).hidden=true;document.body.style.overflow=''}
+document.querySelectorAll('.mdl').forEach(m=>m.addEventListener('click',e=>{if(e.target===m||e.target.closest('[data-close]'))hideMdl(m.id)}));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.mdl').forEach(m=>{if(!m.hidden)hideMdl(m.id)})});
+const msg=(id,t,k)=>{const el=$(id);el.textContent=t;el.className='msg'+(k?' '+k:'')};
+$('bAcc').onclick=()=>{const u=EMCloud.user;$('accSub').textContent=(u.displayName?u.displayName+' · ':'')+'usuario: '+EMCloud.userName(u)+(EMCloud.admin?' (administrador)':'');msg('pwMsg','');$('pwC').value=$('pwN').value='';showMdl('accDlg')};
+$('pwForm').addEventListener('submit',async e=>{e.preventDefault();const c=$('pwC').value,n=$('pwN').value;if(n.length<6)return msg('pwMsg','La clave nueva tiene que tener al menos 6 caracteres.','err');
+ try{await EMCloud.changePass(c,n);msg('pwMsg','Listo: tu clave nueva quedó guardada.','ok');$('pwC').value=$('pwN').value=''}catch(err){msg('pwMsg',authMsg(err),'err')}});
+$('accOut').onclick=async()=>{hideMdl('accDlg');keepCurrent();await new Promise(r=>setTimeout(r,400));
  try{await EMCloud.signOut()}catch(e){}db=null;uid=null;saved=[];try{['pe_projects','pe_draft'].forEach(k=>localStorage.removeItem(k))}catch(e){}
  P=fresh();thCache.clear();fill();render();markBase();refreshSel();accUI();toast('Sesión cerrada')};
-let lgMode='in';
-function lgUI(){const up=lgMode==='up';$('lgTitle').textContent=up?'Crear usuario':'Ingresar a EventMap';$('lgGo').textContent=up?'Crear usuario e ingresar':'Ingresar';
- document.querySelectorAll('.lgUp').forEach(e=>e.hidden=!up);$('lgSwitch').textContent=up?'Ya tengo usuario: ingresar':'Crear un usuario nuevo';$('lgForgot').hidden=up;$('lgErr').textContent='';$('lgP').autocomplete=up?'new-password':'current-password'}
-function gate(){const on=window.EMCloud&&EMCloud.enabled&&!EMCloud.user;$('loginDlg').hidden=!on;document.body.style.overflow=on?'hidden':'';if(on)setTimeout(()=>$('lgU').focus(),50)}
-const AUTHERR={'auth/invalid-credential':'Usuario o clave incorrectos.','auth/wrong-password':'Usuario o clave incorrectos.','auth/user-not-found':'Ese usuario no existe. Tocá "Crear un usuario nuevo".','auth/invalid-email':'El usuario solo puede tener letras, números, puntos o guiones (o un email).','auth/email-already-in-use':'Ese usuario ya existe: elegí otro o ingresá con él.','auth/weak-password':'La clave tiene que tener al menos 6 caracteres.','auth/too-many-requests':'Demasiados intentos. Esperá unos minutos y probá de nuevo.','auth/operation-not-allowed':'Falta activar "Correo electrónico/contraseña" en Firebase (Authentication → Método de acceso).','auth/network-request-failed':'Sin conexión a internet.','auth/popup-closed-by-user':'Se cerró la ventana de Google antes de terminar.'};
-const authMsg=e=>AUTHERR[e&&e.code]||('No se pudo ingresar ('+(e&&e.code||'error')+').');
+async function usrRender(){$('usrList').innerHTML='<p class="note">Cargando usuarios…</p>';let L=[];try{L=await EMCloud.members()}catch(e){$('usrList').innerHTML='<p class="msg err">No se pudo leer la lista de usuarios. Revisá que las reglas de Firestore estén actualizadas.</p>';return}
+ L.sort((a,b)=>(b.active-a.active)||String(a.name||a.user).localeCompare(String(b.name||b.user)));
+ $('usrList').innerHTML=L.length?`<table class="ulist"><thead><tr><th>Nombre</th><th>Usuario</th><th>Alta</th><th>Estado</th><th></th></tr></thead><tbody>${L.map(m=>`<tr class="${m.active?'':'off'}"><td>${esc(m.name||'—')}</td><td><b>${esc(m.user)}</b></td><td>${m.createdAt?esc(new Date(m.createdAt).toLocaleDateString('es-AR')):''}</td><td>${m.active?'Activo':'Desactivado'}</td><td style="text-align:right"><button data-act="${esc(m.uid)}" data-v="${m.active?0:1}">${m.active?'Desactivar':'Activar'}</button></td></tr>`).join('')}</tbody></table>`:'<p class="note" style="font-size:15px">Todavía no creaste usuarios.</p>'}
+$('bUsers').onclick=()=>{msg('nuMsg','');showMdl('usrDlg');usrRender();setTimeout(()=>$('nuN').focus(),50)};
+$('usrList').addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;b.disabled=true;try{await EMCloud.setActive(b.dataset.act,b.dataset.v==='1');usrRender()}catch(err){msg('nuMsg','No se pudo cambiar el estado ('+(err.code||'error')+').','err');b.disabled=false}});
+$('nuForm').addEventListener('submit',async e=>{e.preventDefault();const n=$('nuN').value.trim(),u=$('nuU').value.trim().toLowerCase(),pw=$('nuP').value;
+ if(!/^[a-z0-9._-]{3,30}$/.test(u))return msg('nuMsg','El usuario debe tener entre 3 y 30 letras o números, sin espacios ni acentos.','err');
+ if(u==='admin')return msg('nuMsg','"admin" está reservado para el usuario madre.','err');if(pw.length<6)return msg('nuMsg','La clave tiene que tener al menos 6 caracteres.','err');
+ $('nuGo').disabled=true;msg('nuMsg','Creando usuario…');try{await EMCloud.createMember(u,pw,n);msg('nuMsg','Usuario "'+u+'" creado. Pasale su usuario y clave; puede cambiar la clave desde 👤 Mi cuenta.','ok');$('nuN').value=$('nuU').value=$('nuP').value='';usrRender()}
+ catch(err){msg('nuMsg',err&&err.code==='permission-denied'?'Se creó el acceso pero no se pudo habilitar: revisá las reglas de Firestore.':authMsg(err),'err')}$('nuGo').disabled=false});
+function gate(){const on=window.EMCloud&&EMCloud.enabled&&!EMCloud.user;$('loginDlg').hidden=!on;document.body.style.overflow=on?'hidden':'';if(on){if(EMCloud.denied)$('lgErr').textContent=EMCloud.denied;setTimeout(()=>$('lgU').focus(),50)}}
+const AUTHERR={'auth/invalid-credential':'Usuario o clave incorrectos.','auth/wrong-password':'Clave incorrecta.','auth/user-not-found':'Ese usuario no existe.','auth/invalid-email':'El usuario solo puede tener letras, números, puntos o guiones.','auth/email-already-in-use':'Ese usuario ya existe: elegí otro nombre.','auth/weak-password':'La clave tiene que tener al menos 6 caracteres.','auth/too-many-requests':'Demasiados intentos. Esperá unos minutos y probá de nuevo.','auth/operation-not-allowed':'Falta activar "Correo electrónico/contraseña" en Firebase (Authentication → Método de acceso).','auth/network-request-failed':'Sin conexión a internet.','auth/missing-password':'Escribí la clave.'};
+const authMsg=e=>AUTHERR[e&&e.code]||('No se pudo completar ('+(e&&e.code||'error')+').');
 $('lgForm').addEventListener('submit',async e=>{e.preventDefault();const u=$('lgU').value.trim(),pw=$('lgP').value;$('lgErr').textContent='';
- if(!u)return $('lgErr').textContent='Escribí tu usuario.';if(pw.length<6)return $('lgErr').textContent='La clave tiene que tener al menos 6 caracteres.';
- if(lgMode==='up'){if(!u.includes('@')&&!/^[a-zA-Z0-9._-]{3,}$/.test(u))return $('lgErr').textContent='El usuario debe tener 3 o más letras o números, sin espacios.';if(pw!==$('lgP2').value)return $('lgErr').textContent='Las dos claves no coinciden.'}
- $('lgGo').disabled=true;try{if(lgMode==='up')await EMCloud.signUp(u,pw,$('lgN').value.trim());else await EMCloud.signInPass(u,pw);$('lgP').value='';$('lgP2').value=''}catch(err){$('lgErr').textContent=authMsg(err)}$('lgGo').disabled=false});
-$('lgSwitch').onclick=()=>{lgMode=lgMode==='up'?'in':'up';lgUI()};
-$('lgGoogle').onclick=async()=>{$('lgErr').textContent='';try{await EMCloud.signIn()}catch(err){$('lgErr').textContent=authMsg(err)}};
-$('lgForgot').onclick=async()=>{const u=$('lgU').value.trim();if(!u.includes('@'))return $('lgErr').textContent='Para recuperar la clave escribí el email con el que te registraste. Si usás un usuario sin email, pedile al administrador que te cree uno nuevo.';
- try{await EMCloud.reset(u);$('lgErr').textContent='Te mandamos un email para cambiar la clave.'}catch(err){$('lgErr').textContent=authMsg(err)}};
-lgUI();
+ if(!u)return $('lgErr').textContent='Escribí tu usuario.';if(!pw)return $('lgErr').textContent='Escribí tu clave.';
+ $('lgGo').disabled=true;try{await EMCloud.signInPass(u,pw);$('lgP').value=''}catch(err){$('lgErr').textContent=authMsg(err)}$('lgGo').disabled=false});
 window.addEventListener('em-auth',async()=>{accUI();gate();if(EMCloud.user){await loadSaved();thCache.clear();if(saved.some(p=>p.id===P.id))doAuto();toast('Hola '+uName(EMCloud.user)+': tus planos están sincronizados')}});
 $('bSave').onclick=async()=>{P.t=Date.now();setTimeout(markBase);const c=JSON.parse(JSON.stringify(P));saved=saved.filter(p=>p.id!==P.id).concat(c);lsSet(saved);refreshSel();
  if(db&&uid){try{await db.collection('data/users/'+uid).doc(P.id).set(c);toast('Proyecto guardado en tu cuenta')}catch(e){toast('Guardado en este navegador (la cuenta no respondió)')}}else toast('Proyecto guardado en este navegador')};

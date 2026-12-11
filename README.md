@@ -12,10 +12,18 @@ Planos de estructura de truss para eventos: perspectiva, frente y planta acotado
 2. https://github.com/tadearau111/eventmap/settings/pages → **Build and deployment → Source: Deploy from a branch → Branch: `main` / `(root)` → Save**.
 3. A los 1-2 minutos queda en `https://tadearau111.github.io/eventmap/` y cada cambio que se sube a `main` se publica solo.
 
+## Usuarios
+
+- Hay un **usuario madre** (`admin`) que se crea una sola vez en la consola de Firebase:
+  Authentication → Usuarios → Agregar usuario → correo `admin@usuarios.eventmap.app` + clave.
+- Adentro de la app, el admin ve **👥 Usuarios**: crea usuarios (nombre, usuario, clave) y los desactiva o reactiva.
+- No hay registro público: Firestore solo deja leer y escribir a los usuarios activos de la colección `members`.
+- Cada usuario cambia su clave en **👤 Mi cuenta**.
+
 ## Activar la base de datos (Firebase, plan gratis Spark)
 
 1. https://console.firebase.google.com → **Agregar proyecto** → nombre `eventmap` (Analytics no hace falta).
-2. **Compilación → Authentication → Comenzar → Google → Habilitar**.
+2. **Authentication → Método de acceso → Correo electrónico/contraseña → Habilitar**.
 3. **Authentication → Configuración → Dominios autorizados → Agregar** `<usuario>.github.io`.
 4. **Compilación → Firestore Database → Crear base de datos** (modo producción, ubicación `southamerica-east1`).
 5. **Firestore → Reglas**: pegar el contenido de `firestore.rules` y **Publicar**.
