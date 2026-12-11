@@ -1,5 +1,5 @@
 // Service worker: la app abre sin conexión (la nube sincroniza cuando vuelve internet).
-const C = 'eventmap-v10';
+const C = 'eventmap-v11';
 const SHELL = ['./', 'index.html', 'cloud.js', 'firebase-config.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
