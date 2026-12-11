@@ -3,7 +3,7 @@
 // Expone window.EMCloud con la misma forma que usa la app: collection(..).doc(id).set/delete y collection(..).get().
 const cfg = window.EVENTMAP_FIREBASE;
 const V = '10.12.2', base = `https://www.gstatic.com/firebasejs/${V}/`;
-const DOM = '@usuarios.eventmap.app', ADMIN = 'admin' + DOM;
+const DOM = '@usuarios.eventmap.app', ADMIN = 'tadee.01@hotmail.com';
 const fire = () => window.dispatchEvent(new Event('em-auth'));
 if (!cfg) {
   window.EMCloud = { enabled: false, user: null, ready: Promise.resolve() };
@@ -14,6 +14,7 @@ if (!cfg) {
     const [{ initializeApp, deleteApp }, A, F] = await Promise.all([
       import(base + 'firebase-app.js'), import(base + 'firebase-auth.js'), import(base + 'firebase-firestore.js')]);
     const app = initializeApp(cfg), auth = A.getAuth(app);
+    auth.languageCode = 'es';
     const fs = F.initializeFirestore(app, { localCache: F.persistentLocalCache() });
     const col = () => F.collection(fs, 'users', EM.user.uid, 'projects');
     EM.collection = () => ({
@@ -26,6 +27,7 @@ if (!cfg) {
     const mail = u => (u = String(u || '').trim().toLowerCase(), u.includes('@') ? u : u.replace(/[^a-z0-9._-]/g, '') + DOM);
     EM.userName = u => String(u && u.email || '').replace(DOM, '');
     EM.signInPass = (u, p) => A.signInWithEmailAndPassword(auth, mail(u), p);
+    EM.reset = u => A.sendPasswordResetEmail(auth, mail(u));
     EM.signOut = () => A.signOut(auth);
     EM.changePass = async (cur, nw) => {
       const u = auth.currentUser;

@@ -3,7 +3,7 @@ service cloud.firestore {
   match /databases/{database}/documents {
     // Usuario madre: crea y desactiva usuarios desde la app.
     function isAdmin() {
-      return request.auth != null && request.auth.token.email == 'admin@usuarios.eventmap.app';
+      return request.auth != null && request.auth.token.email == 'tadee.01@hotmail.com';
     }
     // Usuario habilitado por el administrador.
     function isMember() {

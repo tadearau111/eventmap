@@ -14,8 +14,8 @@ Planos de estructura de truss para eventos: perspectiva, frente y planta acotado
 
 ## Usuarios
 
-- Hay un **usuario madre** (`admin`) que se crea una sola vez en la consola de Firebase:
-  Authentication → Usuarios → Agregar usuario → correo `admin@usuarios.eventmap.app` + clave.
+- El **usuario madre** es `tadee.01@hotmail.com` (definido en `cloud.js` y `firestore.rules`). Se crea una sola vez en Firebase:
+  Authentication → Usuarios → Agregar usuario. Con email, "Olvidé mi clave" manda un correo para recuperarla.
 - Adentro de la app, el admin ve **👥 Usuarios**: crea usuarios (nombre, usuario, clave) y los desactiva o reactiva.
 - No hay registro público: Firestore solo deja leer y escribir a los usuarios activos de la colección `members`.
 - Cada usuario cambia su clave en **👤 Mi cuenta**.
