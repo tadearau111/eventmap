@@ -58,6 +58,7 @@ main{display:flex;flex-direction:column;gap:14px}
 .tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .stage{position:relative;border-radius:14px;overflow:hidden;background:#111114;aspect-ratio:16/9;border:1px solid var(--line)}
 .stage svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}.seg button{border:0;border-radius:0;background:var(--bg);color:var(--ink);font-weight:600}.seg button[aria-pressed=true]{background:var(--y);color:#141418}
 .ideas{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;font-size:15px}.ideas button{min-height:38px;padding:0 12px;font-size:15px;background:var(--bg);color:var(--ink);border-color:var(--line);font-weight:500}
 .dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
 .sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
@@ -154,6 +155,7 @@ td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
     <div class="dgrid" style="margin-top:12px">
       <label>Altura de tramos nuevos<span class="u" data-unit="m"><input type="number" id="ed_z" step="0.1" min="1" max="14"></span></label>
       <label>Grilla (imán)<span class="u"><select class="f" id="ed_grid"><option value="0.25">25 cm</option><option value="0.5">50 cm</option><option value="1">1 m</option><option value="0.01">Sin imán</option></select></span></label>
+      <label class="chk" style="align-self:end"><input type="checkbox" id="ed_dj"> Tarima y mesa de DJ</label>
       <label style="align-self:end"><button id="ed_zall" style="width:100%">Aplicar altura a todos</button></label>
       <label style="align-self:end"><button id="ed_clear" style="width:100%">Borrar dibujo</button></label>
     </div>
@@ -164,7 +166,9 @@ td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
     </div>
   </div>
   <div class="card" id="decoBar" hidden>
-    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px"><div><h2 style="margin:0">Propuesta de decoración</h2><p class="note" style="margin:2px 0 0">Ilustración de referencia, no una foto. Cada cambio se ve al instante.</p></div><button id="bDeco" class="pri"></button></div>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px"><div><h2 style="margin:0">Propuesta de decoración</h2><p class="note" style="margin:2px 0 0">Ilustración de referencia, no una foto. Cada cambio se ve al instante.</p></div><div class="seg" role="group" aria-label="Decoración del evento"><button id="dOn">Con decoración</button><button id="dOff">Sin decoración</button></div></div>
+    <p class="note" id="dOffNote" hidden style="font-size:16px;margin:0 0 4px">Este evento va <b>sin decoración</b>: no se incluye en el PDF ni en la descripción. La tarima de DJ (si la hay) sigue en los planos.</p>
+    <div id="dOpts">
     <div class="ideas"><b>Ideas rápidas:</b><span id="dIdeas" style="display:contents"></span></div>
     <div class="dgrid">
       <label>Colas de zorro<span class="u"><select class="f" id="dc_pampa"><option value="0">Sin</option><option value="1">Pocas</option><option value="2">Normal</option><option value="3">Muchas</option><option value="4">Abundante</option></select></span></label>
@@ -183,18 +187,12 @@ td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
       <label>Tira LED en el truss<span class="u"><select class="f" id="dc_led"><option value="1">Sí</option><option value="0">No</option></select></span></label>
       <label>Color del truss<span class="u"><select class="f" id="dc_truss"><option value="negro">Negro</option><option value="plata">Plata</option></select></span></label>
       <label>Piso<span class="u"><select class="f" id="dc_piso"><option value="cesped">Césped</option><option value="cemento">Cemento</option><option value="madera">Deck de madera</option></select></span></label>
-      <label>Tarima DJ<span class="u"><select class="f" id="dc_dj"><option value="1">Sí</option><option value="0">No</option></select></span></label>
-      <label>Tarima: frente<span class="u" data-unit="m"><input type="number" id="dc_djW" step="0.5" min="1" max="12"></span></label>
-      <label>Tarima: profundidad<span class="u" data-unit="m"><input type="number" id="dc_djD" step="0.5" min="1" max="8"></span></label>
-      <label>Mesa DJ: frente<span class="u" data-unit="m"><input type="number" id="dc_djT" step="0.1" min="1" max="10"></span></label>
-      <label>Mesa DJ: profundidad<span class="u" data-unit="m"><input type="number" id="dc_djTD" step="0.1" min="0.5" max="3"></span></label>
-      <label>Mesa DJ: alto<span class="u" data-unit="m"><input type="number" id="dc_djTH" step="0.05" min="0.5" max="1.5"></span></label>
-      <label>Tarima: alto<span class="u" data-unit="m"><input type="number" id="dc_djH" step="0.05" min="0.1" max="2"></span></label>
       <label>Mesa DJ con colas de zorro<span class="u"><select class="f" id="dc_djDeco"><option value="1">Sí</option><option value="0">No</option></select></span></label>
       <label>Ambiente<span class="u"><select class="f" id="dc_cielo"><option value="noche">Aire libre, noche</option><option value="atardecer">Aire libre, atardecer</option><option value="salon">Salón cerrado</option></select></span></label>
     </div>
     <label style="margin-top:12px">Descripción para el PDF<span class="u"><textarea id="dc_desc"></textarea></span></label>
     <p class="note" style="margin-top:6px">Se escribe sola según lo que elijas. Si la editás a mano queda tu texto. <button id="dc_reset" style="min-height:32px;padding:0 10px;font-size:14px;background:none;color:var(--ink);border-color:var(--line)">Volver al texto automático</button></p>
+    </div>
   </div>
   <div class="sum">
     <div class="card"><h2>Medidas generales</h2><div class="big" id="kTotal"></div><p class="note" style="margin:2px 0 8px">ancho total de frente</p><ul id="lMed"></ul></div>
@@ -237,6 +235,18 @@ td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
       <label>Front fill (sobre los graves)<span class="u"><input type="number" id="ffill" step="1" min="0" max="24"></span></label>
     </div>
     <p class="note">Altura de colgado 0 = justo debajo del truss.</p>
+  </div>
+  <div class="card"><h2>Tarima y mesa de DJ</h2>
+    <label class="chk"><input type="checkbox" id="djOn"> Este evento lleva tarima y mesa de DJ</label>
+    <div class="grid2" id="djFields" style="margin-top:8px">
+      <label>Tarima: frente<span class="u" data-unit="m"><input type="number" id="dc_djW" step="0.5" min="1" max="12"></span></label>
+      <label>Tarima: profundidad<span class="u" data-unit="m"><input type="number" id="dc_djD" step="0.5" min="1" max="8"></span></label>
+      <label>Mesa DJ: frente<span class="u" data-unit="m"><input type="number" id="dc_djT" step="0.1" min="1" max="10"></span></label>
+      <label>Mesa DJ: profundidad<span class="u" data-unit="m"><input type="number" id="dc_djTD" step="0.1" min="0.5" max="3"></span></label>
+      <label>Mesa DJ: alto<span class="u" data-unit="m"><input type="number" id="dc_djTH" step="0.05" min="0.5" max="1.5"></span></label>
+      <label>Tarima: alto<span class="u" data-unit="m"><input type="number" id="dc_djH" step="0.05" min="0.1" max="2"></span></label>
+    </div>
+    <p class="note" id="djNote">En el diseño libre podés arrastrar la tarima para ubicarla donde va.</p>
   </div>
   <div class="card"><h2>Luz ambiente</h2>
     <div class="swatches" id="sw"></div>
@@ -485,7 +495,7 @@ function decoSvg(c){const{m,s,P,sc,s0,hor,VW,VH,dc}=c,R=rng(7),f=n=>n.toFixed(1)
   for(let i=0;i<palmOn*2+1;i++)palm(o.x+(R()-.5)*.7,0,0,(R()-.5)*110,.6+R()*.35,1);
   for(let i=0;i<Math.round(12*pm);i++){const z=R()*o.h*.6;plume(o.x,0,z,(R()<.5?-1:1)*(25+R()*60),.5+R()*.5,R()<.5)}});
  // tarima y mesa de DJ
- let dj='',djG=null;if(+dc.dj){const W=djWid(dc),Dp=Math.max(+dc.djD,+dc.djTD+.4),h=+dc.djH,cx=m.T/2,y0=Math.min(1.6,m.D*.25),y1=y0+Dp,x0=cx-W/2,x1=cx+W/2;
+ let dj='',djG=null;if(+dc.dj){const W=djWid(dc),Dp=Math.max(+dc.djD,+dc.djTD+.4),h=+dc.djH,{cx,y0}=djPos(m,dc),y1=y0+Dp,x0=cx-W/2,x1=cx+W/2;
   const q=(...pts)=>pts.map((p,i)=>(i?'L':'M')+f(p.X)+' '+f(p.Y)).join('')+'Z';
   dj+=`<path d="${q(P(x0,y0,h),P(x1,y0,h),P(x1,y1,h),P(x0,y1,h))}" fill="#2a2724"/><path d="${q(P(x0,y0,0),P(x1,y0,0),P(x1,y0,h),P(x0,y0,h))}" fill="url(#skirt)"/><path d="M${f(P(x0,y0,h).X)} ${f(P(x0,y0,h).Y)}L${f(P(x1,y0,h).X)} ${f(P(x1,y0,h).Y)}" stroke="#5a524a" stroke-width="2"/>`;
   const tw=+dc.djT,td=+dc.djTD,th=+dc.djTH,ty0=y0+Math.min(.5,(Dp-td)/2),ty1=ty0+td,tx0=cx-tw/2,tx1=cx+tw/2;djG={tx0,tx1,ty0,h,th,x0,x1,y0};
@@ -552,15 +562,16 @@ const LUZ={calida:['#ffae48','#ffd690','#ff9a2e'],ambar:['#ff8a1e','#ffb35c','#f
 const BALC={oro:['#fff6cf','#f3cf66','#c8921f','#6e4a10','#7a5512'],champagne:['#fffaf0','#f1dfc0','#c9a97a','#7b6345','#6b5538'],rosa:['#fff0ec','#efb9a8','#c27f6e','#6b3b30','#7a4436'],plata:['#ffffff','#dfe3e8','#9aa3ad','#4b525a','#4b525a'],perla:['#ffffff','#f6f3ec','#d6d0c4','#8a8578','#8a8578'],negro:['#9a9a9a','#3a3a3a','#161616','#000000','#000000']};
 const NOMB={pampa:['','pocas colas de zorro','colas de zorro','muchas colas de zorro','colas de zorro en abundancia'],palm:['','algunas hojas de palma secas','hojas de palma secas','muchas hojas de palma secas'],bal:['','algunos globos','globos','muchos globos','una explosión de globos'],balC:{oro:'dorados',champagne:'champagne',rosa:'oro rosa',plata:'plateados',perla:'blanco perla',negro:'negros'},luz:{calida:'cálida',ambar:'ámbar',blanca:'blanca',violeta:'violeta',azul:'azul',rosa:'rosa'},piso:{cesped:'piso de césped',cemento:'piso de cemento',madera:'deck de madera'},cielo:{noche:'al aire libre de noche',atardecer:'al aire libre al atardecer',salon:'en salón cerrado'}};
 function djWid(d){return Math.max(+d.djW,+d.djT+.4)}
-function djGeo(m){const d=getDc();if(!+d.dj)return null;const W=djWid(d),Dp=Math.max(+d.djD,+d.djTD+.4),cx=m.T/2,y0=Math.min(1.6,m.D*.25),td=+d.djTD;return{W,Dp,cx,y0,th:+d.djTH,h:+d.djH,tw:+d.djT,td,ty0:y0+Math.min(.5,(Dp-td)/2)}}
+function djPos(m,d){return{cx:d.djX!=null&&d.djX!==''?+d.djX:m.T/2,y0:d.djY!=null&&d.djY!==''?+d.djY:Math.min(1.6,m.D*.25)}}
+function djGeo(m){const d=getDc();if(!+d.dj)return null;const W=djWid(d),Dp=Math.max(+d.djD,+d.djTD+.4),{cx,y0}=djPos(m,d),td=+d.djTD;return{W,Dp,cx,y0,th:+d.djTH,h:+d.djH,tw:+d.djT,td,ty0:y0+Math.min(.5,(Dp-td)/2)}}
 function djSize(d){const w=djWid(d),dp=Math.max(+d.djD,+d.djTD+.4);return nf(w).replace(',00','')+' × '+nf(dp).replace(',00','')+' m'}
 function getDc(){return{...DDEF,txt:P.decoTxt??'2027',...(P.dc||{})}}
 function autoDesc(d){const a=[];const deco=[NOMB.pampa[d.pampa],NOMB.palm[d.palm]].filter(Boolean);if(deco.length)a.push(deco.join(' y ')+' sobre el truss del frente y las patas');
  if(+d.bal)a.push(NOMB.bal[d.bal]+' '+NOMB.balC[d.balC]+(d.mix&&NOMB.balC[d.mix]?' combinados con '+NOMB.balC[d.mix]:''));if(+d.arco)a.push('guirnalda orgánica de globos sobre el truss'+(+d.arco>1?' bajando por las patas':''));if(+d.hang&&(+d.pampa||+d.palm))a.push((+d.hang>1?'muchas plantas secas':'plantas secas')+' colgando del truss');if(+d.floor)a.push(d.floor+' arreglos de plantas secas en macetas delante del escenario');if(+d.bunch&&+d.bal)a.push('racimos de globos con helio a los costados');if(d.txt)a.push('"'+d.txt+'" en globos '+NOMB.balC[d.balC]+' arriba del centro');
  a.push('truss '+d.truss+(+d.led?' con tira LED '+NOMB.luz[d.luz]:''));if(+d.heads)a.push(d.heads+' cabezales tipo flor sobre la estructura');a.push('luz '+NOMB.luz[d.luz]+' desde las bases');if(+d.dj)a.push('tarima para DJ de '+djSize(d)+' (alto '+nf(+d.djH)+' m) con mesa de DJ de '+nf(+d.djT)+' × '+nf(+d.djTD)+' m (alto '+nf(+d.djTH)+' m)'+(+d.djDeco?', con el frente cubierto de colas de zorro'+(+d.palm?' y hojas de palmera secas':''):'')+(+d.bal?' y globos '+NOMB.balC[d.balC]+' en las puntas y sobre la mesa':''));a.push(NOMB.piso[d.piso]+', '+NOMB.cielo[d.cielo]);
  const t=a.join('; ')+'.';return t.charAt(0).toUpperCase()+t.slice(1)}
-function decoDesc(){const d=getDc();return (d.desc&&d.desc.trim())?d.desc.trim():autoDesc(d)}
-const VIEWS={edit:()=>edSvg(),persp:s=>svgPersp(s),deco:s=>svgPersp(s,getDc()),front:svgFront,plan:svgPlan};
+function decoDesc(){if(P.deco===false)return'Sin decoración.';const d=getDc();return (d.desc&&d.desc.trim())?d.desc.trim():autoDesc(d)}
+const VIEWS={edit:()=>edSvg(),persp:s=>svgPersp(s),deco:s=>P.deco===false?svgPersp(s):svgPersp(s,getDc()),front:svgFront,plan:svgPlan};
 
 /* ---------- diseño libre ---------- */
 const FREE_PRESETS=[
@@ -582,7 +593,7 @@ function freeModel(s){const F=freeOf(s),N=F.n,used=new Set();
  const bw=.9,snd=[0,1].map(k=>{const x=k?T-s.sec-bw/2-.2:s.sec+bw/2+.2;let top=H-s.sec;
   const fb=beams.filter(b=>b.a[1]<.05&&b.b[1]<.05&&Math.min(b.a[0],b.b[0])-.01<=x&&Math.max(b.a[0],b.b[0])+.01>=x);if(fb.length)top=Math.max(...fb.map(b=>b.a[2]))-s.sec;
   if(s.hang>0)top=Math.min(top,s.hang);return{x,top,bw}});
- return{cols,beams,T,xa:0,xb:T,wl:0,wr:0,H,D,hw:H,snd,wings:[],free:1}}
+ return{cols,beams,T,xa:0,xb:T,wl:0,wr:0,H,D,hw:H,snd,wings:[],free:1,ox:x0,oy:y0}}
 function tplToFree(s){const m=tplModel(s),n=[],key=(x,y)=>{let i=n.findIndex(p=>Math.abs(p.x-x)<.01&&Math.abs(p.y-y)<.01);if(i<0){n.push({x:+x.toFixed(2),y:+y.toFixed(2),leg:0});i=n.length-1}return i};
  const b=m.beams.map(bm=>({a:key(bm.a[0],bm.a[1]),b:key(bm.b[0],bm.b[1]),z:+bm.a[2].toFixed(2)}));m.cols.forEach(c=>{n[key(c.x,c.y)].leg=1});return{n,b}}
 function freeWarns(m,s){const w=[],F=freeOf(s);
@@ -605,6 +616,7 @@ function edSvg(){if(!ED.vb)edFit();const v=ED.vb,s=P.s,F=freeOf(s),u=edU(),k=P.s
  for(let x=Math.ceil(v.x/5)*5;x<v.x+v.w;x+=5)g+=`<text x="${x+u*6}" y="${v.y+u*26}" font-size="${u*20}" fill="#6a6a76" font-family="Barlow,Arial">${x} m</text>`;
  let img='';if(k){const cx=k.x+k.w/2,cy=k.y+k.h/2;img=`<image href="${k.src}" x="${k.x}" y="${k.y}" width="${k.w}" height="${k.h}" preserveAspectRatio="none" opacity="${k.op??.55}" transform="rotate(${k.rot||0} ${cx} ${cy})"/>`;
   if(ED.tool==='foto')img+=`<rect x="${k.x}" y="${k.y}" width="${k.w}" height="${k.h}" fill="none" stroke="#f5c518" stroke-dasharray="${u*12} ${u*8}" stroke-width="${u*2}" transform="rotate(${k.rot||0} ${cx} ${cy})"/>`}
+ let djr='';{const m=model(s),G=m.free&&!m.empty?djGeo(m):null;if(G){const X=G.cx-G.W/2+m.ox,Y=G.y0+m.oy,tx=G.cx-G.tw/2+m.ox;djr=`<g data-dj="1" style="cursor:move"><rect x="${X}" y="${Y}" width="${G.W}" height="${G.Dp}" fill="#3a3632" fill-opacity=".85" stroke="#a78bfa" stroke-width="${u*2}" stroke-dasharray="${u*8} ${u*5}" data-dj="1"/><rect x="${tx}" y="${G.ty0+m.oy}" width="${G.tw}" height="${G.td}" fill="#e9dcc0" data-dj="1"/><text x="${X+G.W/2}" y="${Y+G.Dp-u*10}" text-anchor="middle" font-size="${u*20}" fill="#fff" font-family="Barlow Condensed,Arial" data-dj="1">TARIMA DJ ${esc(djSize(getDc()))} · arrastrá para mover</text></g>`}}
  let bm='';const lab=[];F.b.forEach((b,i)=>{const A=F.n[b.a],B=F.n[b.b];if(!A||!B)return;const sel=ED.sel&&ED.sel.t==='b'&&ED.sel.i===i,L=Math.hypot(A.x-B.x,A.y-B.y);
   bm+=`<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="${sel?'#ffffff':'#f5c518'}" stroke-width="${Math.max(s.sec,u*7)}" stroke-linecap="square" opacity=".95"/><line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="transparent" stroke-width="${u*34}" data-b="${i}"/>`;
   const mx=(A.x+B.x)/2,my=(A.y+B.y)/2;let ang=Math.atan2(B.y-A.y,B.x-A.x)*180/Math.PI;if(ang>90)ang-=180;if(ang<-90)ang+=180;
@@ -617,7 +629,7 @@ function edSvg(){if(!ED.vb)edFit();const v=ED.vb,s=P.s,F=freeOf(s),u=edU(),k=P.s
  if(ED.hover&&/truss|pata/.test(ED.tool))pv+=`<circle cx="${ED.hover.x}" cy="${ED.hover.y}" r="${u*7}" fill="none" stroke="#f5c518" stroke-width="${u*2.5}"/>`;
  ED.cal.forEach((p,i)=>{pv+=`<circle cx="${p.x}" cy="${p.y}" r="${u*9}" fill="#ff3b6b" stroke="#fff" stroke-width="${u*2}"/>`;if(i)pv+=`<line x1="${ED.cal[0].x}" y1="${ED.cal[0].y}" x2="${p.x}" y2="${p.y}" stroke="#ff3b6b" stroke-width="${u*4}"/>`});
  const front=`<text x="${v.x+v.w/2}" y="${v.y+u*58}" text-anchor="middle" font-size="${u*22}" fill="#8a8a96" font-family="Barlow Condensed,Arial" letter-spacing="${u*2}">▲ FRENTE · PÚBLICO</text>`;
- return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${v.x} ${v.y} ${v.w} ${v.h}" style="touch-action:none;cursor:${ED.tool==='sel'?'default':ED.tool==='foto'?'move':'crosshair'}"><rect x="${v.x}" y="${v.y}" width="${v.w}" height="${v.h}" fill="#141418"/>${img}${g}${front}${bm}${nd}${lab.join('')}${pv}</svg>`}
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${v.x} ${v.y} ${v.w} ${v.h}" style="touch-action:none;cursor:${ED.tool==='sel'?'default':ED.tool==='foto'?'move':'crosshair'}"><rect x="${v.x}" y="${v.y}" width="${v.w}" height="${v.h}" fill="#141418"/>${img}${g}${front}${djr}${bm}${nd}${lab.join('')}${pv}</svg>`}
 function edU(){const w=$("stage").clientWidth||1100;return ED.vb.w/Math.max(300,w)*.75}
 function edDraw(){$('stage').classList.toggle('ed',view==='edit');if(view==='edit')$('stage').innerHTML=edSvg()}
 function edPt(e){const sv=$('stage').querySelector('svg'),pt=sv.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(sv.getScreenCTM().inverse());return{x:p.x,y:p.y}}
@@ -646,14 +658,14 @@ function edBar(){const s=P.s,F=freeOf(s),k=P.sketch;document.querySelectorAll('#
  if(S&&S.t==='b'&&F.b[S.i]){const b=F.b[S.i],A=F.n[b.a],B=F.n[b.b];sel=`<b>Tramo</b> · largo ${esc(nf(Math.hypot(A.x-B.x,A.y-B.y)))} m <label style="display:inline-flex;gap:6px;align-items:center">altura <span class="u" data-unit="m" style="width:110px;margin:0"><input type="number" id="ed_bz" step="0.1" min="1" max="14" value="${b.z}"></span></label><button id="ed_bdel">Borrar tramo</button>`}
  else if(S&&S.t==='n'&&F.n[S.i]){const n=F.n[S.i];sel=`<b>Punto</b> · x ${esc(nf(n.x))} m · y ${esc(nf(n.y))} m <label class="chk" style="display:inline-flex"><input type="checkbox" id="ed_leg" ${n.leg?'checked':''}> Pata al piso</label><button id="ed_ndel">Borrar punto</button>`}
  else sel=`<span class="note" style="margin:0">${F.b.length} tramos · ${F.n.filter(n=>n.leg).length} patas</span>`;
- $('edSel').innerHTML=sel;
+ $('edSel').innerHTML=sel+(+getDc().dj&&(getDc().djX!=null||getDc().djY!=null)?' <button id="ed_djc">Centrar tarima DJ</button>':'');if($('ed_djc'))$('ed_djc').onclick=()=>{snap();const d=getDc();delete d.djX;delete d.djY;P.dc=d;edCommit('Tarima centrada')};$('ed_dj').checked=!!+getDc().dj;
  if($('ed_bz'))$('ed_bz').onchange=e=>{const v=clamp(e.target.value,1,14,s.H);snap();P.s.free.b[S.i].z=v;edCommit()};
  if($('ed_bdel'))$('ed_bdel').onclick=()=>{snap();P.s.free.b.splice(S.i,1);edClean();ED.sel=null;edCommit('Tramo borrado')};
  if($('ed_leg'))$('ed_leg').onchange=e=>{snap();P.s.free.n[S.i].leg=e.target.checked?1:0;edClean();edCommit()};
  if($('ed_ndel'))$('ed_ndel').onclick=()=>{snap();const F2=P.s.free;F2.b=F2.b.filter(b=>b.a!==S.i&&b.b!==S.i);F2.n[S.i].leg=0;edClean();ED.sel=null;edCommit('Punto borrado')}}
 function toFree(msg){if(P.s.mode==='libre')return;snap();const s=P.s;s.tpl={W:s.W,D:s.D,H:s.H,wingL:s.wingL,wingR:s.wingR,wing:s.wing,hw:s.hw,wd:s.wd,mid:s.mid};
  if(!freeOf(s).b.length)s.free=tplToFree(s);s.mode='libre';P.s=norm(s);ED.vb=null;ED.sel=null;modeUI();if(msg!==false)toast('Diseño libre: la estructura actual se copió para que la edites')}
-function toTpl(){if(P.s.mode!=='libre')return;snap();const s=P.s;s.mode='plantilla';if(s.tpl)Object.assign(s,s.tpl);P.s=norm(s);modeUI();fill();render();toast('Volviste a la plantilla con alas')}
+function toTpl(){if(P.s.mode!=='libre')return;snap();if(P.dc){delete P.dc.djX;delete P.dc.djY}const s=P.s;s.mode='plantilla';if(s.tpl)Object.assign(s,s.tpl);P.s=norm(s);modeUI();fill();render();toast('Volviste a la plantilla con alas')}
 function modeUI(){const lib=P.s.mode==='libre';document.querySelectorAll('.tplOnly').forEach(el=>el.hidden=lib);$('freeNote').hidden=!lib;$('editBar').hidden=view!=='edit'}
 function loadSketch(file){const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const M=1400,r=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);
   c.getContext('2d').drawImage(im,0,0,c.width,c.height);const src=c.toDataURL('image/jpeg',.7);if(!ED.vb)edFit();const v=ED.vb,w=v.w*.8,h=w*c.height/c.width;
@@ -664,7 +676,8 @@ function loadSketch(file){const fr=new FileReader();fr.onload=()=>{const im=new 
  st.addEventListener('pointerdown',e=>{if(view!=='edit'||e.button>0)return;const p=edPt(e),t=e.target,F=freeOf(P.s);st.setPointerCapture(e.pointerId);
   const ni=t.dataset&&t.dataset.n!=null?+t.dataset.n:-1,bi=t.dataset&&t.dataset.b!=null?+t.dataset.b:-1;
   ED.drag={k:'none',x0:e.clientX,y0:e.clientY,p0:p,ni,bi,moved:false};
-  if(ED.tool==='sel'){if(ni>=0){ED.drag.k='node';ED.drag.snap=JSON.stringify(P)}else if(bi<0)ED.drag.k='pan',ED.drag.vb={...ED.vb}}
+  const onDj=t.closest&&t.closest('[data-dj]');
+  if(ED.tool==='sel'){if(ni>=0){ED.drag.k='node';ED.drag.snap=JSON.stringify(P)}else if(onDj){const m=model(P.s),G=djGeo(m);ED.drag.k='dj';ED.drag.snap=JSON.stringify(P);ED.drag.g0={cx:G.cx,y0:G.y0}}else if(bi<0)ED.drag.k='pan',ED.drag.vb={...ED.vb}}
   else if(ED.tool==='truss'){ED.drag.k='truss';ED.drag.a=edSnap(p);ED.hover=ED.drag.a}
   else if(ED.tool==='foto'&&P.sketch){ED.drag.k='foto';ED.drag.k0={x:P.sketch.x,y:P.sketch.y};ED.drag.snap=JSON.stringify(P)}
   else if(ED.tool==='sel'||bi<0&&ni<0)ED.drag.k='pan',ED.drag.vb={...ED.vb}});
@@ -674,11 +687,13 @@ function loadSketch(file){const fr=new FileReader();fr.onload=()=>{const im=new 
   if(d.k==='pan'){const sv=st.querySelector('svg'),sc=d.vb.w/sv.getBoundingClientRect().width;ED.vb={...d.vb,x:d.vb.x-(e.clientX-d.x0)*sc,y:d.vb.y-(e.clientY-d.y0)*sc};edDraw()}
   else if(d.k==='node'){const q=edSnap(p,d.ni),n=P.s.free.n[d.ni];n.x=+q.x.toFixed(2);n.y=+q.y.toFixed(2);edDraw()}
   else if(d.k==='truss'){ED.hover=edSnap(p);edDraw()}
-  else if(d.k==='foto'){P.sketch.x=d.k0.x+p.x-d.p0.x;P.sketch.y=d.k0.y+p.y-d.p0.y;edDraw()}});
+  else if(d.k==='foto'){P.sketch.x=d.k0.x+p.x-d.p0.x;P.sketch.y=d.k0.y+p.y-d.p0.y;edDraw()}
+  else if(d.k==='dj'){const gq=Math.max(.25,ED.grid||.5),sn=v=>Math.round(v/gq)*gq;P.dc={...getDc(),djX:+sn(d.g0.cx+p.x-d.p0.x).toFixed(2),djY:+sn(d.g0.y0+p.y-d.p0.y).toFixed(2)};edDraw()}});
  const up=e=>{const d=ED.drag;ED.drag=null;if(view!=='edit'||!d)return;const p=edPt(e),F=P.s.free;
   if(d.k==='node'&&d.moved){const n=F.n[d.ni],o=F.n.findIndex((m,i)=>i!==d.ni&&Math.abs(m.x-n.x)<.01&&Math.abs(m.y-n.y)<.01);
    undo.push(d.snap);if(o>=0){F.b.forEach(b=>{if(b.a===d.ni)b.a=o;if(b.b===d.ni)b.b=o});F.n[o].leg=F.n[o].leg||n.leg;n.leg=0;F.b=F.b.filter(b=>b.a!==b.b);edClean()}ED.sel=null;return edCommit()}
   if(d.k==='foto'&&d.moved){undo.push(d.snap);return edCommit()}
+  if(d.k==='dj'){if(d.moved){undo.push(d.snap);return edCommit('Tarima de DJ movida')}return}
   if(d.k==='pan'&&d.moved)return;
   if(d.k==='truss'){const b=edSnap(p);if(d.moved){ED.pend=null;if(edAddBeam(d.a,b))edCommit();else edDraw();return}
    if(ED.pend&&Math.hypot(ED.pend.x-b.x,ED.pend.y-b.y)<.01){ED.pend=null;return edDraw()}
@@ -709,6 +724,7 @@ function loadSketch(file){const fr=new FileReader();fr.onload=()=>{const im=new 
   k.x=a.x+(k.x-a.x)*f;k.y=a.y+(k.y-a.y)*f;k.w*=f;k.h*=f;ED.cal=[];ED.tool='truss';edFit();edCommit('Escala lista: ahora calcá los tramos de truss sobre la foto')};
  $('ed_clear').onclick=()=>{if(!freeOf(P.s).b.length&&!freeOf(P.s).n.length)return;snap();P.s.free={n:[],b:[]};ED.sel=null;edCommit('Dibujo borrado (Deshacer lo recupera)')};
  $('ed_back').onclick=toTpl;
+ $('ed_dj').onchange=e=>setDj(e.target.checked);
  $('freePresets').innerHTML=FREE_PRESETS.map((p,i)=>`<button data-f="${i}">${esc(p.n)}</button>`).join('');
  $('freePresets').addEventListener('click',e=>{const i=e.target.dataset.f;if(i==null)return;toFree(false);snap();P.s.free=JSON.parse(JSON.stringify(FREE_PRESETS[i].f));P.s=norm(P.s);ED.vb=null;ED.sel=null;
   if(view!=='edit')document.querySelector('.tabs button[data-v=edit]').click();else{render();edBar()}toast('Forma cargada: editala en Diseño libre')});
@@ -742,7 +758,7 @@ function matRows(b,s){const r=[['#','Estructura'],
  if(b.latSubs)r.push(['Subwoofers laterales',b.latSubs,s.subC+'×'+s.subR+' por lado, en piso']);
  if(b.fsub)r.push(['Graves al frente',b.fsub,(s.fsubR>1?s.fsubR+' filas':'1 fila')+' entre las patas centrales']);
  if(b.ff)r.push(['Front fill',b.ff,'Apoyados sobre los graves del frente']);
- r.push(['Total de cajas de sonido',b.boxes+b.subs+b.ff]);const dd=getDc();if(+dd.dj)r.push(['#','DJ'],['Tarima DJ',1,djSize(dd)+' · alto '+nf(+dd.djH)+' m'],['Mesa / cabina de DJ',1,nf(+dd.djT)+' × '+nf(+dd.djTD)+' m · alto '+nf(+dd.djTH)+' m'+(+dd.djDeco?' · frente con colas de zorro'+(+dd.palm?' y hojas de palmera':''):'')]);r.push(['#','Datos'],['Peso truss estimado',Math.round(b.kg)+' kg',nf(s.kgm)+' kg/m'],['Superficie de escenario',nf(b.area)+' m²'],['Huella total',nf(b.foot)+' m²']);
+ r.push(['Total de cajas de sonido',b.boxes+b.subs+b.ff]);const dd=getDc();if(+dd.dj)r.push(['#','DJ'],['Tarima DJ',1,djSize(dd)+' · alto '+nf(+dd.djH)+' m'],['Mesa / cabina de DJ',1,nf(+dd.djT)+' × '+nf(+dd.djTD)+' m · alto '+nf(+dd.djTH)+' m'+(+dd.djDeco&&P.deco!==false?' · frente con colas de zorro'+(+dd.palm?' y hojas de palmera':''):'')]);r.push(['#','Datos'],['Peso truss estimado',Math.round(b.kg)+' kg',nf(s.kgm)+' kg/m'],['Superficie de escenario',nf(b.area)+' m²'],['Huella total',nf(b.foot)+' m²']);
  return r}
 function swatches(){$('sw').innerHTML=LIGHTS.map(c=>`<button style="background:${c}" aria-label="Luz ${c}" aria-pressed="${P.s.light===c}" data-c="${c}"></button>`).join('')}
 
@@ -757,7 +773,7 @@ $('sw').addEventListener('click',e=>{const c=e.target.dataset.c;if(c)change(()=>
 $('presets').innerHTML=PRESETS.map((p,i)=>`<button data-i="${i}">${esc(p.n)}</button>`).join('');
 $('presets').addEventListener('click',e=>{const i=e.target.dataset.i;if(i!=null)change(()=>{P.s={...P.s,...PRESETS[i].s,mode:'plantilla'};fill()})});
 document.querySelector('.tabs').addEventListener('click',e=>{const v=e.target.dataset.v;if(!v)return;if(v==='edit')toFree();view=v;decoUI();modeUI();document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));render();if(v==='edit')edBar()});
-const DKEYS=['arco','mix','bunch','floor','hang','pampa','palm','bal','balC','txt','txtS','heads','luz','led','truss','piso','cielo','dj','djW','djD','djT','djTD','djTH','djH','djDeco'];
+const DKEYS=['arco','mix','bunch','floor','hang','pampa','palm','bal','balC','txt','txtS','heads','luz','led','truss','piso','cielo','djW','djD','djT','djTD','djTH','djH','djDeco'];
 const IDEAS=[
  ['Boho dorado',{pampa:3,palm:2,hang:1,floor:4,bal:2,arco:1,mix:'',bunch:0,balC:'oro',luz:'calida',truss:'negro'}],
  ['Explosión de globos',{pampa:1,palm:1,hang:0,floor:2,bal:4,arco:2,mix:'champagne',bunch:1,balC:'oro',luz:'calida'}],
@@ -768,12 +784,16 @@ const IDEAS=[
 $('dIdeas').innerHTML=IDEAS.map((x,i)=>`<button data-i="${i}">${esc(x[0])}</button>`).join('');
 $('dIdeas').addEventListener('click',e=>{const i=e.target.dataset.i;if(i==null)return;snap();const d=getDc();P.dc={...d,...IDEAS[i][1]};decoUI();render();if(!(P.dc.desc||'').trim())$('dc_desc').value=autoDesc(getDc());toast('Idea aplicada: '+IDEAS[i][0]+'. Podés ajustar cada opción.')});
 function decoUI(){const d=getDc();DKEYS.forEach(k=>$('dc_'+k).value=String(d[k]));$('dc_desc').value=decoDesc();
- $('decoBar').hidden=view!=='deco';const on=P.deco!==false;$('bDeco').textContent=on?'Incluida en el PDF · quitar':'Incluir en el PDF';$('bDeco').className=on?'':'pri'}
+ $('decoBar').hidden=view!=='deco';const on=P.deco!==false;$('dOn').setAttribute('aria-pressed',on);$('dOff').setAttribute('aria-pressed',!on);$('dOpts').hidden=!on;$('dOffNote').hidden=on;djUI()}
+function djUI(){const d=getDc(),on=!!+d.dj;$('djOn').checked=on;$('djFields').hidden=!on;$('djNote').hidden=!on||P.s.mode!=='libre';if($('ed_dj'))$('ed_dj').checked=on}
 function setDc(k,v){if(typeof v==='number'&&isNaN(v))return;if(['djW','djD','djT','djTD'].includes(k))v=Math.min(12,Math.max(.5,v));if(k==='djH')v=Math.min(2,Math.max(.1,v));if(k==='djTH')v=Math.min(1.5,Math.max(.5,v));P.dc={...getDc(),...(P.dc||{}),[k]:v};if(k==='txt')P.decoTxt=v;render();if(k!=='desc'&&!(P.dc.desc||'').trim())$('dc_desc').value=autoDesc(getDc())}
 DKEYS.forEach(k=>{const el=$('dc_'+k);el.addEventListener(k==='txt'?'input':'change',()=>{snap();setDc(k,k==='txt'||k==='mix'||k==='balC'||k==='luz'||k==='truss'||k==='piso'||k==='cielo'?el.value.slice(0,8*(k==='txt')||40):+el.value)})});
 $('dc_desc').addEventListener('input',e=>{P.dc={...getDc(),desc:e.target.value};try{localStorage.setItem('pe_draft',JSON.stringify(P))}catch(_){}autoSave()});
 $('dc_reset').onclick=()=>{snap();P.dc={...getDc(),desc:''};$('dc_desc').value=autoDesc(getDc());render();toast('Descripción automática restablecida')};
-$('bDeco').onclick=()=>{snap();P.deco=P.deco===false;decoUI();render();toast(P.deco?'La decoración se incluye en el PDF':'Decoración quitada del PDF')};
+$('dOn').onclick=()=>{if(P.deco!==false)return;snap();P.deco=true;decoUI();render();toast('Evento con decoración: se incluye en el PDF')};
+$('dOff').onclick=()=>{if(P.deco===false)return;snap();P.deco=false;decoUI();render();toast('Evento sin decoración: se quitó del PDF')};
+function setDj(on){snap();P.dc={...getDc(),dj:on?1:0};decoUI();render();if(view==='edit')edBar();if(!(P.dc.desc||'').trim())$('dc_desc').value=autoDesc(getDc());toast(on?'Tarima y mesa de DJ agregadas':'Sin tarima ni mesa de DJ')}
+$('djOn').onchange=e=>setDj(e.target.checked);
 function doUndo(){if(!undo.length)return toast('Nada para deshacer');P=JSON.parse(undo.pop());ED.sel=null;ED.pend=null;fill();render();if(view==='edit')edBar()}
 $('bUndo').onclick=doUndo;
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='z'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();doUndo()}});
