@@ -8,9 +8,9 @@ Planos de estructura de truss para eventos: perspectiva, frente y planta acotado
 
 ## Publicar gratis (GitHub Pages)
 
-1. Crear el repositorio vacío `eventmap` en GitHub y subir esta carpeta a la rama `main`.
-2. En el repo: **Settings → Pages → Source: GitHub Actions**.
-3. Cada push a `main` publica en `https://<usuario>.github.io/eventmap/`.
+1. Repo: https://github.com/tadearau111/eventmap
+2. https://github.com/tadearau111/eventmap/settings/pages → **Build and deployment → Source: Deploy from a branch → Branch: `main` / `(root)` → Save**.
+3. A los 1-2 minutos queda en `https://tadearau111.github.io/eventmap/` y cada cambio que se sube a `main` se publica solo.
 
 ## Activar la base de datos (Firebase, plan gratis Spark)
 
