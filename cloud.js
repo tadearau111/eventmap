@@ -26,6 +26,11 @@ if (!cfg) {
       try { await A.signInWithPopup(auth, p); }
       catch (e) { if (e && /popup/.test(e.code || '')) await A.signInWithRedirect(auth, p); else throw e; }
     };
+    const mail = u => (u = String(u || '').trim().toLowerCase(), u.includes('@') ? u : u.replace(/[^a-z0-9._-]/g, '') + '@usuarios.eventmap.app');
+    EM.toEmail = mail;
+    EM.signInPass = (u, p) => A.signInWithEmailAndPassword(auth, mail(u), p);
+    EM.signUp = async (u, p, name) => { const r = await A.createUserWithEmailAndPassword(auth, mail(u), p); if (name) await A.updateProfile(r.user, { displayName: name }); EM.user = auth.currentUser; fire(); return r; };
+    EM.reset = u => A.sendPasswordResetEmail(auth, mail(u));
     EM.signOut = () => A.signOut(auth);
     A.onAuthStateChanged(auth, u => { EM.user = u; resolveReady(); fire(); });
   } catch (e) {

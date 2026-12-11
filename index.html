@@ -80,6 +80,29 @@ td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .edrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px;font-size:15px}
 .edrow button{min-height:40px}
 [hidden]{display:none!important}
+#loginDlg{position:fixed;inset:0;z-index:10;background:radial-gradient(ellipse at 50% 30%,#2a1a48,#0d0d10 70%);overflow:auto;display:grid;place-items:center;padding:20px}
+.lgbox{width:min(400px,100%);background:#18181d;color:#ececf0;border:1px solid #2b2b33;border-top:4px solid var(--y);border-radius:14px;padding:26px 24px;display:flex;flex-direction:column;gap:12px}
+.lglogo{font:700 40px/1 "Barlow Condensed",sans-serif;color:var(--y)}.lgbox h2{font-size:24px;margin-bottom:4px}
+.lgbox label{color:#9a9aa6}.lgbox input{background:#0f0f12;color:#ececf0;border-color:#33333c}
+#lgErr{margin:0;min-height:20px;color:#ffb4b4;font-size:14px}
+.lgor{text-align:center;color:#6a6a76;font-size:13px}
+.lglink{background:none!important;border:0!important;color:#9a9aa6!important;font-weight:500;text-decoration:underline;min-height:36px}
+#listDlg{position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:7;overflow:auto;padding:4vh 14px}
+.dlg{max-width:1120px;margin:0 auto;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:18px 20px 22px}
+.dlgh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.dlgh h2{font-size:30px}
+#lClose,.pc button{background:var(--bg);color:var(--ink);border-color:var(--line)}
+.lgh{font:700 20px "Barlow Condensed",sans-serif;margin:20px 0 10px;color:var(--mute);letter-spacing:.02em;text-transform:uppercase}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.pc{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column}
+.pc.cur{border-color:var(--y);box-shadow:0 0 0 2px var(--y)}
+.pc .th{position:relative;aspect-ratio:16/9;background:#111114;cursor:pointer;border:0;padding:0;border-radius:0;min-height:0;width:100%;display:block}
+.pc .th svg{position:absolute;inset:0;width:100%;height:100%}
+.pc .bd{padding:10px 12px 12px;display:flex;flex-direction:column;gap:4px;flex:1}
+.pc .nm{font:700 21px/1.1 "Barlow Condensed",sans-serif}
+.pc .dt{display:inline-block;align-self:flex-start;font-weight:600;font-size:14px;padding:2px 8px;border-radius:6px;background:light-dark(#fff3c4,#2a2410);color:var(--yk)}
+.pc .mt{font-size:14px;color:var(--mute)}
+.pc .ac{display:flex;gap:8px;margin-top:auto;padding-top:8px}.pc .ac button{min-height:38px;padding:0 12px;font-size:15px}
+.pc .ac button.op{background:var(--ink);color:var(--bg);border-color:var(--ink);flex:1}
 #busy{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;place-items:center;color:#fff;font:600 20px Barlow;z-index:8}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
 @media(max-width:1000px){.wrap{grid-template-columns:minmax(0,1fr)}main{order:-1}.sum{grid-template-columns:minmax(0,1fr)}}
@@ -90,7 +113,7 @@ td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 <header>
   <h1>EventMap<small>Armado de escenario, sonido y materiales</small></h1>
   <div class="bar">
-    <select id="projSel" aria-label="Proyectos guardados"><option value="">Proyectos guardados…</option></select>
+    <button id="bList">📁 Mis planos</button>
     <button id="bNew">Nuevo</button>
     <button id="bUndo" title="Deshacer (Ctrl+Z)">Deshacer</button>
     <button id="bSave">Guardar</button>
@@ -218,6 +241,24 @@ td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
   </div>
 </aside>
 </div>
+<div id="loginDlg" hidden role="dialog" aria-modal="true" aria-labelledby="lgTitle"><form class="lgbox" id="lgForm" novalidate>
+  <div class="lglogo">EventMap</div><h2 id="lgTitle"></h2>
+  <label class="lgUp">Tu nombre<span class="u"><input id="lgN" autocomplete="name" placeholder="Ej: Tadeo"></span></label>
+  <label>Usuario<span class="u"><input id="lgU" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="usuario o email"></span></label>
+  <label>Clave<span class="u"><input id="lgP" type="password" placeholder="mínimo 6 caracteres"></span></label>
+  <label class="lgUp">Repetir clave<span class="u"><input id="lgP2" type="password" autocomplete="new-password"></span></label>
+  <p id="lgErr" role="alert"></p>
+  <button id="lgGo" class="pri" type="submit"></button>
+  <button id="lgSwitch" type="button"></button>
+  <div class="lgor">o</div>
+  <button id="lgGoogle" type="button">Ingresar con Google</button>
+  <button id="lgForgot" type="button" class="lglink">Olvidé mi clave</button>
+</form></div>
+<div id="listDlg" hidden role="dialog" aria-modal="true" aria-labelledby="listT"><div class="dlg">
+  <div class="dlgh"><div><h2 id="listT">Mis planos</h2><p class="note" style="margin:2px 0 0" id="lSub"></p></div><button id="lClose" aria-label="Cerrar">✕</button></div>
+  <div class="bar" style="margin:14px 0 4px"><button id="lNew" class="pri">+ Plano nuevo en blanco</button><input id="lQ" type="search" placeholder="Buscar por nombre, cliente o lugar" style="flex:1;min-width:200px;width:auto"></div>
+  <div id="lBody"></div>
+</div></div>
 <div id="busy">Armando el PDF…</div>
 <div id="toast" role="status"></div>
 
@@ -687,7 +728,34 @@ let tT;function toast(t){const el=$('toast');el.textContent=t;el.classList.add('
 /* ---------- guardado ---------- */
 function lsList(){try{return JSON.parse(localStorage.getItem('pe_projects')||'[]')}catch(e){return[]}}
 function lsSet(l){try{localStorage.setItem('pe_projects',JSON.stringify(l))}catch(e){}}
-function refreshSel(){const sel=$('projSel');sel.innerHTML='<option value="">Proyectos guardados…</option>'+saved.slice().sort((a,b)=>(b.t||0)-(a.t||0)).map(p=>`<option value="${esc(p.id)}"${p.id===P.id?' selected':''}>${esc((p.e&&p.e.name)||'Sin nombre')}${p.e&&p.e.date?' · '+esc(p.e.date):''}</option>`).join('')}
+function refreshSel(){$('bList').textContent='📁 Mis planos'+(saved.length?' ('+saved.length+')':'');if(!$('listDlg').hidden)listRender()}
+let base='';function markBase(){base=JSON.stringify(P)}
+function putProj(c){saved=saved.filter(p=>p.id!==c.id).concat(c);lsSet(saved);if(db&&uid)Promise.resolve().then(()=>db.collection('data/users/'+uid).doc(c.id).set(c)).catch(()=>{})}
+function keepCurrent(){const j=JSON.stringify(P);if(j===base)return false;const isSaved=saved.some(p=>p.id===P.id);if(!isSaved&&P.e.name==='Nuevo evento'&&!P.e.date&&!P.e.place&&!P.e.client)return false;P.t=Date.now();putProj(JSON.parse(JSON.stringify(P)));return !isSaved}
+function openProj(id){const p=saved.find(x=>x.id===id);if(!p)return;const k=keepCurrent();snap();P=JSON.parse(JSON.stringify(p));P.s=norm(P.s);P.e={...fresh().e,...P.e};ED.vb=null;ED.sel=null;fill();render();markBase();refreshSel();closeList();toast((k?'Se guardó el anterior. ':'')+'Abierto: '+(P.e.name||'plano'))}
+function todayISO(){const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)}
+function ago(t){if(!t)return'';const m=Math.round((Date.now()-t)/6e4);if(m<1)return'recién';if(m<60)return'hace '+m+' min';const h=Math.round(m/60);if(h<24)return'hace '+h+' h';const d=Math.round(h/24);return d<31?'hace '+d+(d>1?' días':' día'):new Date(t).toLocaleDateString('es-AR')}
+const DIAS=['dom','lun','mar','mié','jue','vie','sáb'];
+function dateLong(iso){if(!iso)return'';const[y,m,d]=iso.split('-').map(Number);const dt=new Date(y,m-1,d);return DIAS[dt.getDay()]+' '+String(d).padStart(2,'0')+'/'+String(m).padStart(2,'0')+'/'+y}
+const thCache=new Map();
+function thumb(p){const k=p.id+':'+(p.t||0);if(!thCache.has(k)){let h='';try{h=svgPersp(norm(p.s))}catch(e){h=''}thCache.set(k,h)}return thCache.get(k)}
+function listRender(){const q=($('lQ').value||'').trim().toLowerCase(),td=todayISO();
+ let L=saved.filter(p=>p&&p.e).filter(p=>!q||[p.e.name,p.e.client,p.e.place].join(' ').toLowerCase().includes(q));
+ const up=L.filter(p=>p.e.date&&p.e.date>=td).sort((a,b)=>a.e.date.localeCompare(b.e.date)),past=L.filter(p=>p.e.date&&p.e.date<td).sort((a,b)=>b.e.date.localeCompare(a.e.date)),nd=L.filter(p=>!p.e.date).sort((a,b)=>(b.t||0)-(a.t||0));
+ const card=p=>{const cur=p.id===P.id,meta=[p.e.place,p.e.client].filter(Boolean).join(' · ');const sz=(()=>{try{const m=model(norm(p.s));return m2(m.T)+' × '+m2(m.D)}catch(e){return''}})();
+  return `<div class="pc${cur?' cur':''}"><button class="th" data-o="${esc(p.id)}" aria-label="Abrir ${esc(p.e.name||'plano')}">${thumb(p)}</button><div class="bd"><div class="nm">${esc(p.e.name||'Sin nombre')}</div>${p.e.date?`<span class="dt">${esc(dateLong(p.e.date))}</span>`:''}${meta?`<div class="mt">${esc(meta)}</div>`:''}<div class="mt">${esc(sz)}${p.s&&p.s.mode==='libre'?' · diseño libre':''}</div><div class="mt" style="font-size:13px">${cur?'<b>Abierto ahora</b> · ':''}Modificado ${esc(ago(p.t))}</div>
+  <div class="ac"><button class="op" data-o="${esc(p.id)}">${cur?'Seguir editando':'Abrir'}</button><button data-d="${esc(p.id)}">Duplicar</button></div></div></div>`};
+ const grp=(t,a)=>a.length?`<div class="lgh">${t} · ${a.length}</div><div class="pgrid">${a.map(card).join('')}</div>`:'';
+ $('lSub').textContent=saved.length?saved.length+(saved.length>1?' planos guardados':' plano guardado')+(db&&uid?' en tu cuenta':' en este dispositivo'):'';
+ $('lBody').innerHTML=saved.length?(grp('Próximos eventos',up)+grp('Sin fecha',nd)+grp('Eventos pasados',past)||'<p class="note">No hay planos que coincidan con la búsqueda.</p>'):'<p class="note" style="font-size:16px;margin-top:18px">Todavía no guardaste planos. Cada plano que guardes aparece acá, ordenado por la fecha del evento.</p>'}
+function openList(){$('listDlg').hidden=false;$('lQ').value='';listRender();document.body.style.overflow='hidden';setTimeout(()=>$('lNew').focus(),30)}
+function closeList(){$('listDlg').hidden=true;document.body.style.overflow=''}
+$('bList').onclick=openList;$('lClose').onclick=closeList;
+$('listDlg').addEventListener('click',e=>{if(e.target.id==='listDlg')return closeList();const o=e.target.closest('[data-o]');if(o){if(o.dataset.o===P.id)return closeList();return openProj(o.dataset.o)}
+ const d=e.target.closest('[data-d]');if(d){const p=saved.find(x=>x.id===d.dataset.d);if(!p)return;const c=JSON.parse(JSON.stringify(p));c.id='p'+Date.now().toString(36);c.e={...c.e,name:(c.e.name||'Plano')+' (copia)'};c.t=Date.now();putProj(c);thCache.clear();refreshSel();toast('Copia creada: '+c.e.name)}});
+$('lQ').addEventListener('input',listRender);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('listDlg').hidden)closeList()});
+$('lNew').onclick=()=>{const k=keepCurrent();snap();P=fresh();ED.vb=null;ED.sel=null;fill();render();markBase();refreshSel();closeList();toast((k?'Se guardó el anterior en Mis planos. ':'')+'Plano nuevo: completá los datos del evento')};
 let asT=0,asBusy=false,asAgain=false;
 function autoSave(){if(!saved.some(p=>p.id===P.id))return;clearTimeout(asT);asT=setTimeout(doAuto,1500)}
 async function doAuto(){if(asBusy){asAgain=true;return}asBusy=true;P.t=Date.now();const c=JSON.parse(JSON.stringify(P));saved=saved.filter(p=>p.id!==P.id).concat(c);lsSet(saved);
@@ -700,13 +768,30 @@ async function loadSaved(){saved=lsList();refreshSel();
   const map=new Map(saved.map(p=>[p.id,p]));remote.forEach(p=>{const l=map.get(p.id);if(!l||(p.t||0)>=(l.t||0))map.set(p.id,{...p,s:{...p.s},e:{...p.e}})});
   saved=[...map.values()];lsSet(saved);refreshSel();
   if(db===window.EMCloud){const rid=new Set(remote.map(p=>p.id));for(const p of saved)if(!rid.has(p.id)){try{await db.collection('').doc(p.id).set(JSON.parse(JSON.stringify(p)))}catch(e){}}}}catch(e){db=null}}
-function accUI(){const b=$('bAcc');if(!window.EMCloud||!EMCloud.enabled){b.hidden=true;return}b.hidden=false;const u=EMCloud.user;b.textContent=u?'Salir ('+(u.displayName||u.email||'cuenta').split(' ')[0]+')':'Ingresar con Google';b.title=u?'Tus proyectos se guardan en la nube':'Ingresá para guardar tus proyectos en la nube'}
-$('bAcc').onclick=async()=>{if(!window.EMCloud)return;try{if(EMCloud.user){await EMCloud.signOut();db=null;uid=null;toast('Sesión cerrada: se guarda solo en este navegador')}else{await EMCloud.signIn()}}catch(e){toast('No se pudo ingresar: '+(e&&e.code||'error'))}accUI()};
-window.addEventListener('em-auth',async()=>{accUI();if(EMCloud.user){await loadSaved();toast('Sincronizado con tu cuenta')}});
-$('bSave').onclick=async()=>{P.t=Date.now();const c=JSON.parse(JSON.stringify(P));saved=saved.filter(p=>p.id!==P.id).concat(c);lsSet(saved);refreshSel();
+function uName(u){return(u.displayName||(u.email||'').replace(/@usuarios\.eventmap\.app$/,'')||'cuenta').split(' ')[0]}
+function accUI(){const b=$('bAcc'),u=window.EMCloud&&EMCloud.user;b.hidden=!u;if(u){b.textContent='Salir ('+uName(u)+')';b.title='Sesión: '+(u.email||'').replace(/@usuarios\.eventmap\.app$/,'')}}
+$('bAcc').onclick=async()=>{if(!window.EMCloud||!EMCloud.user)return;keepCurrent();await new Promise(r=>setTimeout(r,400));
+ try{await EMCloud.signOut()}catch(e){}db=null;uid=null;saved=[];try{['pe_projects','pe_draft'].forEach(k=>localStorage.removeItem(k))}catch(e){}
+ P=fresh();thCache.clear();fill();render();markBase();refreshSel();accUI();toast('Sesión cerrada')};
+let lgMode='in';
+function lgUI(){const up=lgMode==='up';$('lgTitle').textContent=up?'Crear usuario':'Ingresar a EventMap';$('lgGo').textContent=up?'Crear usuario e ingresar':'Ingresar';
+ document.querySelectorAll('.lgUp').forEach(e=>e.hidden=!up);$('lgSwitch').textContent=up?'Ya tengo usuario: ingresar':'Crear un usuario nuevo';$('lgForgot').hidden=up;$('lgErr').textContent='';$('lgP').autocomplete=up?'new-password':'current-password'}
+function gate(){const on=window.EMCloud&&EMCloud.enabled&&!EMCloud.user;$('loginDlg').hidden=!on;document.body.style.overflow=on?'hidden':'';if(on)setTimeout(()=>$('lgU').focus(),50)}
+const AUTHERR={'auth/invalid-credential':'Usuario o clave incorrectos.','auth/wrong-password':'Usuario o clave incorrectos.','auth/user-not-found':'Ese usuario no existe. Tocá "Crear un usuario nuevo".','auth/invalid-email':'El usuario solo puede tener letras, números, puntos o guiones (o un email).','auth/email-already-in-use':'Ese usuario ya existe: elegí otro o ingresá con él.','auth/weak-password':'La clave tiene que tener al menos 6 caracteres.','auth/too-many-requests':'Demasiados intentos. Esperá unos minutos y probá de nuevo.','auth/operation-not-allowed':'Falta activar "Correo electrónico/contraseña" en Firebase (Authentication → Método de acceso).','auth/network-request-failed':'Sin conexión a internet.','auth/popup-closed-by-user':'Se cerró la ventana de Google antes de terminar.'};
+const authMsg=e=>AUTHERR[e&&e.code]||('No se pudo ingresar ('+(e&&e.code||'error')+').');
+$('lgForm').addEventListener('submit',async e=>{e.preventDefault();const u=$('lgU').value.trim(),pw=$('lgP').value;$('lgErr').textContent='';
+ if(!u)return $('lgErr').textContent='Escribí tu usuario.';if(pw.length<6)return $('lgErr').textContent='La clave tiene que tener al menos 6 caracteres.';
+ if(lgMode==='up'){if(!u.includes('@')&&!/^[a-zA-Z0-9._-]{3,}$/.test(u))return $('lgErr').textContent='El usuario debe tener 3 o más letras o números, sin espacios.';if(pw!==$('lgP2').value)return $('lgErr').textContent='Las dos claves no coinciden.'}
+ $('lgGo').disabled=true;try{if(lgMode==='up')await EMCloud.signUp(u,pw,$('lgN').value.trim());else await EMCloud.signInPass(u,pw);$('lgP').value='';$('lgP2').value=''}catch(err){$('lgErr').textContent=authMsg(err)}$('lgGo').disabled=false});
+$('lgSwitch').onclick=()=>{lgMode=lgMode==='up'?'in':'up';lgUI()};
+$('lgGoogle').onclick=async()=>{$('lgErr').textContent='';try{await EMCloud.signIn()}catch(err){$('lgErr').textContent=authMsg(err)}};
+$('lgForgot').onclick=async()=>{const u=$('lgU').value.trim();if(!u.includes('@'))return $('lgErr').textContent='Para recuperar la clave escribí el email con el que te registraste. Si usás un usuario sin email, pedile al administrador que te cree uno nuevo.';
+ try{await EMCloud.reset(u);$('lgErr').textContent='Te mandamos un email para cambiar la clave.'}catch(err){$('lgErr').textContent=authMsg(err)}};
+lgUI();
+window.addEventListener('em-auth',async()=>{accUI();gate();if(EMCloud.user){await loadSaved();thCache.clear();if(saved.some(p=>p.id===P.id))doAuto();toast('Hola '+uName(EMCloud.user)+': tus planos están sincronizados')}});
+$('bSave').onclick=async()=>{P.t=Date.now();setTimeout(markBase);const c=JSON.parse(JSON.stringify(P));saved=saved.filter(p=>p.id!==P.id).concat(c);lsSet(saved);refreshSel();
  if(db&&uid){try{await db.collection('data/users/'+uid).doc(P.id).set(c);toast('Proyecto guardado en tu cuenta')}catch(e){toast('Guardado en este navegador (la cuenta no respondió)')}}else toast('Proyecto guardado en este navegador')};
-$('projSel').onchange=e=>{const p=saved.find(x=>x.id===e.target.value);if(!p)return;snap();P=JSON.parse(JSON.stringify(p));P.s=norm(P.s);P.e={...fresh().e,...P.e};ED.vb=null;ED.sel=null;fill();render();toast('Abierto: '+(P.e.name||'proyecto'))};
-$('bNew').onclick=()=>{snap();P=fresh();fill();render();refreshSel();toast('Proyecto nuevo')};
+$('bNew').onclick=openList;
 let delArm=0;$('bDel').onclick=async()=>{if(!saved.some(p=>p.id===P.id))return toast('Este proyecto todavía no está guardado');
  if(Date.now()-delArm>4000){delArm=Date.now();return toast('Tocá Eliminar otra vez para confirmar')}
  saved=saved.filter(p=>p.id!==P.id);lsSet(saved);if(db&&uid){try{await db.collection('data/users/'+uid).doc(P.id).delete()}catch(e){}}
@@ -763,7 +848,7 @@ let firstS2=false;try{firstS2=!localStorage.getItem('pe_s5');if(firstS2){const l
 if(firstS2){P=JSON.parse(JSON.stringify(SAMPLE2))}
 try{if(!localStorage.getItem('pe_dj3')){if(P.id==='muestra-proximo')P.dc={...getDc(),djH:.8,djTH:.8};localStorage.setItem('pe_dj3','1')}}catch(e){}
 try{if(!localStorage.getItem('pe_dj2')){if(P.id==='muestra-proximo'){P.dc={...getDc(),djW:6,djD:3,djT:4,djTD:1};delete P.dc.dummy}localStorage.setItem('pe_dj2','1')}}catch(e){}
-fill();render();accUI();loadSaved().then(()=>{if(saved.some(p=>p.id===P.id))doAuto()});
+fill();render();markBase();accUI();loadSaved().then(()=>{if(saved.some(p=>p.id===P.id))doAuto()});
 window.__pdf=makePdf;window.__em={get P(){return P},ED};
 }
 </script>
