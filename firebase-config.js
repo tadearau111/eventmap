@@ -1,14 +1,9 @@
-// Configuración de Firebase de EventMap.
-// Pegá acá el objeto "firebaseConfig" de: Consola de Firebase → Configuración del proyecto → Tus apps → App web.
-// Si queda en null, la app funciona igual pero guarda solo en el navegador.
-window.EVENTMAP_FIREBASE = null;
-/* Ejemplo:
+// Configuración de Firebase de EventMap (no es secreta: la seguridad la dan las reglas de Firestore).
 window.EVENTMAP_FIREBASE = {
-  apiKey: "AIza...",
-  authDomain: "eventmap-xxxx.firebaseapp.com",
-  projectId: "eventmap-xxxx",
-  storageBucket: "eventmap-xxxx.appspot.com",
-  messagingSenderId: "123456789",
-  appId: "1:123456789:web:abc123"
+  apiKey: "AIzaSyCaGXhwqUwZ_jWM-pTQd7J5PkBGFTA8okc",
+  authDomain: "eventmap-bf97b.firebaseapp.com",
+  projectId: "eventmap-bf97b",
+  storageBucket: "eventmap-bf97b.firebasestorage.app",
+  messagingSenderId: "177496574621",
+  appId: "1:177496574621:web:313ed8c6d3d34eca7b2274"
 };
-*/
