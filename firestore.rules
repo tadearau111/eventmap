@@ -1,0 +1,12 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Cada usuario solo puede leer y escribir sus propios proyectos.
+    match /users/{uid}/projects/{projectId} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.size() < 900000;
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}
